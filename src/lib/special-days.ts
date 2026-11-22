@@ -20,16 +20,20 @@ const DAY_MILESTONES: number[] = [
   ...Array.from({ length: 9 }, (_, i) => (i + 2) * 1000),
 ];
 
-/** 农历节日（按农历年的固定月日）：元宵也是老情人节，和七夕一起收进来 */
+/** 农历节日（按农历年的固定月日）：春节、元宵（老情人节）和七夕 */
 const LUNAR_FESTIVALS: { month: number; day: number; label: string }[] = [
+  { month: 1, day: 1, label: "春节" },
   { month: 1, day: 15, label: "元宵节" },
   { month: 7, day: 7, label: "七夕" },
 ];
 
-/** 公历节日：一年里固定的恋爱节日 */
+/** 公历节日：一年里固定的恋爱节日与岁时节点 */
 const SOLAR_FESTIVALS: { month: number; day: number; label: string }[] = [
+  { month: 1, day: 1, label: "元旦" },
   { month: 2, day: 14, label: "情人节" },
   { month: 5, day: 20, label: "520" },
+  { month: 12, day: 24, label: "平安夜" },
+  { month: 12, day: 25, label: "圣诞节" },
 ];
 
 function fmt(d: Date): string {
@@ -99,4 +103,124 @@ export function nextSpecialDay(today: string, startDate: string): SpecialDay | n
 /** 两个 YYYY-MM-DD 相差几天（to - from） */
 export function daysBetween(from: string, to: string): number {
   return Math.round((parseYmd(to) - parseYmd(from)) / 86_400_000);
+}
+
+export type FestivalId = "christmas" | "romance" | "anniversary" | "newyear";
+export type FestivalMode = "auto" | "off" | FestivalId;
+
+export type FestivalInfo = {
+  id: FestivalId;
+  label: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  greeting: string;
+  runningHeader: string;
+};
+
+export const FESTIVAL_PRESETS: Record<FestivalId, FestivalInfo> = {
+  christmas: {
+    id: "christmas",
+    label: "圣诞节",
+    title: "Merry Christmas · 圣诞快乐",
+    subtitle: "窗外落雪的时候，小星球里正生着暖炉，热红酒和礼物都给你留好了",
+    badge: "🎄 WINTER WONDERLAND · 圣诞限定绘本",
+    greeting: "叮叮当，今年的初雪、松果和圣诞袜都只塞满给你的喜欢",
+    runningHeader: "❄ OUR LITTLE PLANET · 冬日圣诞绘本 ❄",
+  },
+  romance: {
+    id: "romance",
+    label: "恋爱节日",
+    title: "Sweet Valentine · 见字如晤",
+    subtitle: "春风十里，花瓣落在纸页上，每一页写的都是你的名字",
+    badge: "🌸 ROMANCE EDITION · 恋爱节日限定",
+    greeting: "今天连风里都是玫瑰色的，正穿过花园吹向你",
+    runningHeader: "✿ OUR LITTLE PLANET · 繁花恋爱特辑 ✿",
+  },
+  anniversary: {
+    id: "anniversary",
+    label: "纪念日",
+    title: "Happy Anniversary · 我们的纪念日",
+    subtitle: "把每一天普通的小事，都攒成小星球上闪闪发光的里程碑",
+    badge: "✨ SPECIAL MILESTONE · 纪念日盛装",
+    greeting: "今天是属于我们俩的大日子，这本册子特意换上了礼服等你",
+    runningHeader: "✦ OUR LITTLE PLANET · 纪念日典藏页 ✦",
+  },
+  newyear: {
+    id: "newyear",
+    label: "新年春节",
+    title: "Happy New Year · 岁岁常欢愉",
+    subtitle: "烟花升起的时候，新的一年我们继续把故事写进同一本册子里",
+    badge: "🎆 NEW YEAR WISH · 新年限定",
+    greeting: "烟花升起来啦，今年、明年、年年都要紧握你的手",
+    runningHeader: "✺ OUR LITTLE PLANET · 岁首迎新绘本 ✺",
+  },
+};
+
+/** 按真实日期自动判断当天所属节日氛围；平时返回 null */
+export function detectAutoFestival(today: string, startDate: string): FestivalInfo | null {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const day = Number(today.slice(8, 10));
+  if (!year || !month || !day) return null;
+
+  const yearDays = specialDaysInYear(year, startDate).filter((d) => d.date === today);
+  const milestoneOrAnniv = yearDays.find((d) => d.kind === "milestone" || d.kind === "anniversary");
+  if (milestoneOrAnniv) {
+    return {
+      ...FESTIVAL_PRESETS.anniversary,
+      title: `Happy Anniversary · ${milestoneOrAnniv.label}`,
+    };
+  }
+
+  const festival = yearDays.find((d) => d.kind === "festival");
+  if (festival) {
+    if (festival.label === "平安夜" || festival.label === "圣诞节") {
+      return {
+        ...FESTIVAL_PRESETS.christmas,
+        title: `Merry Christmas · ${festival.label}快乐`,
+      };
+    }
+    if (festival.label === "元旦" || festival.label === "春节") {
+      return {
+        ...FESTIVAL_PRESETS.newyear,
+        title: `Happy New Year · ${festival.label}快乐`,
+      };
+    }
+    if (festival.label === "情人节" || festival.label === "520" || festival.label === "元宵节" || festival.label === "七夕") {
+      return {
+        ...FESTIVAL_PRESETS.romance,
+        title: `Sweet Day · ${festival.label}快乐`,
+      };
+    }
+  }
+
+  if (month === 12 && day >= 20 && day <= 26) {
+    return FESTIVAL_PRESETS.christmas;
+  }
+
+  if ((month === 12 && day === 31) || (month === 1 && day <= 3)) {
+    return FESTIVAL_PRESETS.newyear;
+  }
+
+  const cny = lunarToSolar(year, 1, 1);
+  if (cny) {
+    const diff = daysBetween(fmt(cny), today);
+    if (diff >= -1 && diff <= 2) {
+      return FESTIVAL_PRESETS.newyear;
+    }
+  }
+
+  const start = parseStart(startDate);
+  if (start) {
+    const months = (year - start.getFullYear()) * 12 + (month - 1 - start.getMonth());
+    if (months >= 1 && start.getDate() === day) {
+      return {
+        ...FESTIVAL_PRESETS.anniversary,
+        title: "Monthly Anniversary · 每月纪念日",
+      };
+    }
+  }
+
+  return null;
 }

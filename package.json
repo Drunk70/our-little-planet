@@ -21,6 +21,8 @@
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.0",
     "@fontsource/caveat": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/zcool-xiaowei": "^5.3.0",
     "@phosphor-icons/react": "^2.1.10",
     "@types/better-sqlite3": "^9.6.0",
     "better-sqlite3": "^13.0.3",

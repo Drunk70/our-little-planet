@@ -24,12 +24,17 @@ export function Envelope({
     >
       <div
         className={cn(
-          "relative mx-auto aspect-[8/5] w-full max-w-[300px] rounded-lg bg-env shadow-card",
+          "storybook-upright relative mx-auto aspect-[8/5] w-full max-w-[300px] rounded-lg bg-env shadow-card",
           "transition-[transform,box-shadow] duration-500 ease-spring",
           "group-hover:z-10 group-hover:[transform:rotate(0deg)_translateY(-8px)] group-hover:shadow-lifted"
         )}
         style={{ transform: `rotate(${tilt}deg)` }}
       >
+        {/* 绘本模式下：植物花边框修饰 */}
+        <div
+          aria-hidden
+          className="storybook-only pointer-events-none absolute inset-2 rounded-md border border-dashed border-ink/15"
+        />
         {/* 信封内侧的折线 */}
         <svg viewBox="0 0 100 62" className="absolute inset-0 h-full w-full text-env-line" fill="none" aria-hidden>
           <path d="M0 0 L50 38 L100 0" stroke="currentColor" strokeWidth="0.8" />
@@ -61,7 +66,10 @@ export function Envelope({
             read && "scale-75 opacity-50"
           )}
         >
-          <Heart weight="fill" className="size-4 text-cream/90" />
+          <Heart weight="fill" className="scrapbook-only size-4 text-cream/90" />
+          <span aria-hidden className="storybook-only text-sm leading-none text-cream">
+            ✿
+          </span>
         </span>
 
         {/* 信封落款 */}

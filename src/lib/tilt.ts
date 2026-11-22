@@ -22,20 +22,20 @@ export const TAPE_TONES = ["rose", "butter", "mist", "peach", "matcha"] as const
 export type TapeTone = (typeof TAPE_TONES)[number];
 
 export const TAPE_COLORS: Record<TapeTone, string> = {
-  rose: "#e48ba8",
-  butter: "#f7e3a1",
-  mist: "#a8c5d6",
-  peach: "#f5c6a5",
-  matcha: "#b8d4b8",
+  rose: "var(--tape-rose)",
+  butter: "var(--tape-butter)",
+  mist: "var(--tape-mist)",
+  peach: "var(--tape-peach)",
+  matcha: "var(--tape-matcha)",
 };
 
 export const NOTE_TONES = ["butter", "peach", "mist", "rose-soft", "matcha"] as const;
 export type NoteTone = (typeof NOTE_TONES)[number];
 
 export const NOTE_COLORS: Record<NoteTone, string> = {
-  butter: "#f7e3a1",
-  peach: "#f5c6a5",
-  mist: "#cfe2ec",
-  "rose-soft": "#f9dfe8",
-  matcha: "#d5e8d5",
+  butter: "var(--note-butter)",
+  peach: "var(--note-peach)",
+  mist: "var(--note-mist)",
+  "rose-soft": "var(--note-rose-soft)",
+  matcha: "var(--note-matcha)",
 };

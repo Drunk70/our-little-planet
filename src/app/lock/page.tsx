@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { isReader } from "@/lib/auth";
 import { LockForm } from "@/components/lock/LockForm";
 import { Sticker } from "@/components/journal/Sticker";
+import { StyleToggle } from "@/components/StyleToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { recordGuestVisitFor } from "@/lib/visitors";
 import { IS_DEMO } from "@/lib/demo";
@@ -23,7 +24,8 @@ export default async function LockPage({
         <Sticker name="cloud" className="absolute bottom-[16%] left-[18%] size-14 rotate-3 text-mist/70" />
         <Sticker name="flower" className="absolute bottom-[22%] right-[12%] size-12 rotate-[-10deg] text-matcha/80" />
       </div>
-      <div className="absolute right-4 top-4 z-10">
+      <div className="absolute right-4 top-4 z-10 flex items-center gap-1.5">
+        <StyleToggle className="bg-paper/60 backdrop-blur" />
         <ThemeToggle className="bg-paper/60 backdrop-blur" />
       </div>
       <LockForm next={next} demoHint={IS_DEMO ? `演示站：解锁密码 ${process.env.READER_PASSWORD ?? "0520"}` : undefined} />

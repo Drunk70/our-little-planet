@@ -101,7 +101,15 @@ export function PolaroidCard({
       style={{ transform: `rotate(${tilt}deg)` }}
     >
       {tape !== "none" && (
-        <WashiTape tone={tone} rotate={tilt > 0 ? -7 : 6} className={cn(tapePos, tape === "right" && "[transform:rotate(var(--r))]")} />
+        <>
+          <WashiTape tone={tone} rotate={tilt > 0 ? -7 : 6} className={cn(tapePos, tape === "right" && "[transform:rotate(var(--r))]")} />
+          <span
+            aria-hidden
+            className="storybook-only pointer-events-none absolute -top-2.5 left-1/2 z-10 grid size-5 -translate-x-1/2 place-items-center rounded-full border border-ink/20 bg-card text-xs text-rose-deep shadow-xs"
+          >
+            ✿
+          </span>
+        </>
       )}
       <div
         ref={boxRef}
@@ -191,6 +199,7 @@ export function PolaroidCard({
               <span
                 key={t}
                 title={t}
+                data-tag-pill
                 className="rounded-full px-2 py-px font-hand text-[13px] leading-snug text-ink shadow-sm"
                 style={{ background: tagColor(t), transform: `rotate(${tiltOf(t + "-card", 2)}deg)` }}
               >

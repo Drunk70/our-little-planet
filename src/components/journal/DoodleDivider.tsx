@@ -13,7 +13,7 @@ export function DoodleDivider({
     return (
       <div className={cn("flex items-center justify-center gap-2.5 text-rose/70", className)} aria-hidden>
         <Sticker name="heart" className="size-4" />
-        <Sticker name="heart" className="size-3 opacity-60" />
+        <Sticker name="flower" className="size-3.5 text-matcha/90" />
         <Sticker name="heart" className="size-4" />
       </div>
     );

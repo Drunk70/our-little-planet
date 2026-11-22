@@ -26,11 +26,19 @@ export function StickyNote({
       style={{ "--tone": NOTE_COLORS[tone], transform: `rotate(${tilt}deg)` } as React.CSSProperties}
     >
       <WashiTape tone="rose" rotate={tilt > 0 ? -5 : 5} className="-top-2.5 left-1/2 scale-75" />
+      <span aria-hidden className="storybook-only mb-1 block font-serif text-2xl leading-none text-rose/75">
+        ❝
+      </span>
       {text && <p className="font-hand text-[1.05rem] leading-relaxed">{text}</p>}
       {children}
       {(speaker || date) && (
         <p className="mt-2 flex items-center gap-2 font-round text-xs tracking-wider text-ink/60">
-          {speaker && <span>{speaker}</span>}
+          {speaker && (
+            <span>
+              <span className="storybook-only mr-1 text-rose-deep">✿</span>
+              {speaker}
+            </span>
+          )}
           {date && <span className="opacity-70">{date.replaceAll("-", ".")}</span>}
         </p>
       )}

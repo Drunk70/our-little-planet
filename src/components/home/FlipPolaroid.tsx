@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowsClockwise, MagnifyingGlassPlus } from "@phosphor-icons/react";
 import { PolaroidCard } from "@/components/journal/PolaroidCard";
+import { Sticker } from "@/components/journal/Sticker";
 import { cn } from "@/lib/cn";
 import type { TapeTone } from "@/lib/tilt";
 
@@ -78,14 +79,15 @@ export function FlipPolaroid({
           />
         </div>
 
-        {/* 背面：奶油纸 + 手写的一句话 + 日期章 */}
+        {/* 背面：绘本画纸 + 手写的一句话 + 日期章 + 压花水印 */}
         <div
           aria-hidden={!flipped}
           className={cn(
             "absolute inset-0 flex [backface-visibility:hidden] [transform:rotateY(180deg)]",
-            "flex-col items-center justify-center gap-5 bg-white px-6 py-5 shadow-card"
+            "flex-col items-center justify-center gap-5 rounded-[inherit] polaroid-back bg-card px-6 py-5 shadow-card"
           )}
         >
+          <Sticker name="flower" className="pointer-events-none absolute bottom-3 right-3 size-8 rotate-12 text-matcha/35" />
           <p className="max-h-40 overflow-hidden text-center font-script text-2xl leading-snug text-ink/90 sm:text-[1.7rem]">
             {back}
           </p>

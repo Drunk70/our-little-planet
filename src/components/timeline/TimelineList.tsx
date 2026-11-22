@@ -51,7 +51,8 @@ function Clip({ side }: { side: "left" | "right" }) {
       )}
     >
       <DropRope flip={side === "left"} />
-      <Paperclip weight="fill" className="size-5 -rotate-12 drop-shadow-sm" />
+      <Paperclip weight="fill" className="scrapbook-only size-5 -rotate-12 drop-shadow-sm" />
+      <Sticker name="flower" className="storybook-only size-5 text-rose-deep/85 drop-shadow-xs" />
     </span>
   );
 }
@@ -79,7 +80,7 @@ function HangingCluster({ m, i, author }: { m: Milestone; i: number; author?: bo
   return (
     <div
       className={cn(
-        "relative origin-top transition-transform duration-500 ease-spring hover:rotate-0",
+        "storybook-upright relative origin-top transition-transform duration-500 ease-spring hover:rotate-0",
         TILT_CLASS[tilt],
         side === "left" ? "sm:col-start-1 sm:justify-self-end" : "sm:col-start-2"
       )}
@@ -139,9 +140,9 @@ export function TimelineList({
 }) {
   return (
     <div className="relative mt-16">
-      {/* 麻绳主轴：桌面居中，移动端靠左 */}
+      {/* 麻绳/花藤主轴：桌面居中，移动端靠左 */}
       <div aria-hidden className="absolute bottom-0 left-[9px] top-0 w-6 sm:left-1/2 sm:-translate-x-1/2">
-        <Rope className="h-full" />
+        <Rope className="timeline-vine h-full" />
       </div>
 
       <ol className="space-y-12 sm:space-y-20">
@@ -149,7 +150,7 @@ export function TimelineList({
           <li className="relative pl-7 sm:grid sm:grid-cols-2 sm:gap-28 sm:pl-0">
             {/* 第一枚邮票：麻绳的起点，我们的开始 */}
             <div className="sm:col-start-1 sm:justify-self-end">
-              <Stamp className="mx-auto w-fit max-w-full">
+              <Stamp className="storybook-upright mx-auto w-fit max-w-full">
                 <div className="w-64 max-w-full px-3 py-4 text-center sm:w-72">
                   <p className="font-script text-2xl leading-none text-rose-deep">our beginning</p>
                   <p className="mt-1.5 font-round text-xs tracking-[0.25em] text-ink-soft">{startDate.replaceAll("-", ".")}</p>

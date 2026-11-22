@@ -18,38 +18,54 @@
 :root {
   color-scheme: light;
 
-  /* 设计 tokens：奶油纸 + 玫瑰粉唯一强调色 + 贴纸色板 */
-  --paper: #fff9f0;
-  --paper-deep: #f6eee1;
-  --card: #fffdf7;
-  --ink: #5c4a42;
-  --ink-soft: #7e6557;
-  --rose: #e48ba8;
-  --rose-deep: #b4506b;
-  --rose-soft: #f9dfe8;
-  --peach: #f5c6a5;
-  --butter: #f7e3a1;
-  --mist: #a8c5d6;
-  --matcha: #b8d4b8;
+  /* 默认风格（水彩绘本花园风）：冷压棉浆纸 + 山茶花水彩红 + 植物矿物色板 */
+  --paper: #fcfbf7;
+  --paper-deep: #f1ede2;
+  --card: #fffefa;
+  --ink: #433a3f;
+  --ink-soft: #786d73;
+  --rose: #de7d82;
+  --rose-deep: #c4565d;
+  --rose-soft: #fbe5e6;
+  --peach: #f3c8b6;
+  --butter: #f4e2aa;
+  --mist: #b6d0e2;
+  --matcha: #b4cfb0;
 
-  /* 更暖一档的纸色：信纸 / 拼贴画板 / 信封（暗色下换成暖调深纸） */
-  --paper-warm: #fdf6e8;
-  --env: #f4ead6;
-  --env-line: #e2d2b2;
-  --env-letter: #fdf6e8;
-  --env-flap: #ece0c4;
+  /* 更暖一档的画纸：信纸 / 拼贴画板 / 信封 */
+  --paper-warm: #f8f5ec;
+  --env: #f3eee2;
+  --env-line: #d6cbb9;
+  --env-letter: #fcfaf3;
+  --env-flap: #e8dfd0;
 
-  /* 火漆上的奶油字、便利贴的墨色：实体物，明暗模式都不换 */
-  --cream: #fff6ec;
-  --sticky-ink: #635047;
-  /* 主按钮上的字：亮玫瑰底配奶油字，暗色的亮粉底换深梅色 */
-  --btn-ink: #fff9f0;
+  /* 火漆上的奶油字、便签上的墨字：实体物，明暗模式都不换 */
+  --cream: #fffaf5;
+  --sticky-ink: #433a3f;
+  --btn-ink: #fffefa;
+
+  /* 绘本主字体：站酷小薇体（童话绘本感）+ 思源宋体 + Cormorant Garamond 古典衬线 */
+  --hand-family: "Emoji-First", "Cormorant Garamond", "ZCOOL XiaoWei", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --script-family: "Emoji-First", "Cormorant Garamond", "ZCOOL XiaoWei", "Noto Serif SC", serif;
+  --round-family: "Emoji-First", "Cormorant Garamond", "ZCOOL XiaoWei", "Noto Serif SC", serif;
+
+  /* 水彩笔触与便利贴色板（由 tilt.ts 引用，随风格切换动态响应） */
+  --tape-rose: #e59095;
+  --tape-butter: #f2dc9c;
+  --tape-mist: #a9c7dc;
+  --tape-peach: #f0bfa9;
+  --tape-matcha: #a8c9a3;
+  --note-butter: #f8eed0;
+  --note-peach: #fae0d4;
+  --note-mist: #dfeef6;
+  --note-rose-soft: #fce6e8;
+  --note-matcha: #e2f0df;
 
   /* 信纸横线 */
-  --letter-rule: rgba(180, 80, 107, 0.13);
+  --letter-rule: rgba(180, 207, 176, 0.42);
 
-  --elev-1: 0 1px 2px rgba(92, 74, 66, 0.05), 0 6px 18px rgba(92, 74, 66, 0.08);
-  --elev-2: 0 2px 4px rgba(92, 74, 66, 0.07), 0 18px 40px rgba(92, 74, 66, 0.16);
+  --elev-1: 0 2px 6px rgba(67, 58, 63, 0.04), 0 10px 26px rgba(95, 110, 95, 0.08);
+  --elev-2: 0 4px 12px rgba(67, 58, 63, 0.07), 0 20px 42px rgba(95, 110, 95, 0.14);
 
   /* 纸张纹理：亮纸用正片叠底压出颗粒，暗纸换屏幕混合提一点噪点 */
   --grain-blend: multiply;
@@ -79,7 +95,84 @@
 .dark {
   color-scheme: dark;
 
-  /* 夜晚的小星球：暖调深梅棕的纸，玫瑰粉提亮一档保证对比度 */
+  /* 萤火森林之夜：深邃温柔的森林墨绿夜色底 + 山茶水彩柔光 */
+  --paper: #181f1e;
+  --paper-deep: #121817;
+  --card: #222b29;
+  --ink: #ece8e0;
+  --ink-soft: #b2ada3;
+  --rose: #e88d92;
+  --rose-deep: #e27980;
+  --rose-soft: #3d282b;
+  --peach: #48352e;
+  --butter: #49432b;
+  --mist: #2c3e48;
+  --matcha: #2e4233;
+
+  --paper-warm: #252e2c;
+  --env: #2b3532;
+  --env-line: #465450;
+  --env-letter: #232b29;
+  --env-flap: #34403c;
+
+  --letter-rule: rgba(180, 207, 176, 0.18);
+
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --elev-2: 0 2px 4px rgba(0, 0, 0, 0.32), 0 18px 40px rgba(0, 0, 0, 0.5);
+
+  --grain-blend: screen;
+  --grain-opacity: 0.14;
+
+  --btn-ink: #241214;
+}
+
+/* 原版风格回归：奶油纸质手账风（Scrapbook） */
+html[data-style="scrapbook"] {
+  --paper: #fff9f0;
+  --paper-deep: #f6eee1;
+  --card: #fffdf7;
+  --ink: #5c4a42;
+  --ink-soft: #7e6557;
+  --rose: #e48ba8;
+  --rose-deep: #b4506b;
+  --rose-soft: #f9dfe8;
+  --peach: #f5c6a5;
+  --butter: #f7e3a1;
+  --mist: #a8c5d6;
+  --matcha: #b8d4b8;
+
+  --paper-warm: #fdf6e8;
+  --env: #f4ead6;
+  --env-line: #e2d2b2;
+  --env-letter: #fdf6e8;
+  --env-flap: #ece0c4;
+
+  --cream: #fff6ec;
+  --sticky-ink: #635047;
+  --btn-ink: #fff9f0;
+
+  --hand-family: "Emoji-First", "LXGW WenKai", "LXGW WenKai Lite", "Kaiti SC", "STKaiti", serif;
+  --script-family: "Emoji-First", "Caveat", "LXGW WenKai", cursive;
+  --round-family: "Emoji-First", "Baloo 2", "LXGW WenKai", sans-serif;
+
+  --tape-rose: #e48ba8;
+  --tape-butter: #f7e3a1;
+  --tape-mist: #a8c5d6;
+  --tape-peach: #f5c6a5;
+  --tape-matcha: #b8d4b8;
+  --note-butter: #f7e3a1;
+  --note-peach: #f5c6a5;
+  --note-mist: #cfe2ec;
+  --note-rose-soft: #f9dfe8;
+  --note-matcha: #d5e8d5;
+
+  --letter-rule: rgba(180, 80, 107, 0.13);
+
+  --elev-1: 0 1px 2px rgba(92, 74, 66, 0.05), 0 6px 18px rgba(92, 74, 66, 0.08);
+  --elev-2: 0 2px 4px rgba(92, 74, 66, 0.07), 0 18px 40px rgba(92, 74, 66, 0.16);
+}
+
+html[data-style="scrapbook"].dark {
   --paper: #231c22;
   --paper-deep: #1a141a;
   --card: #2d252d;
@@ -104,10 +197,72 @@
   --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
   --elev-2: 0 2px 4px rgba(0, 0, 0, 0.32), 0 18px 40px rgba(0, 0, 0, 0.5);
 
-  --grain-blend: screen;
-  --grain-opacity: 0.14;
-
   --btn-ink: #331420;
+}
+
+/* ==========================================================================
+   特定日期 / 节日限定配色层（支持按日期自动切换或顶栏预览切换）
+   ========================================================================== */
+html[data-festival="christmas"]:not(.dark) {
+  --paper: #faf6ef;
+  --paper-deep: #f0e8dc;
+  --card: #fffdf9;
+  --rose: #c84b52;
+  --rose-deep: #a33239;
+  --rose-soft: #fae3e4;
+  --matcha: #5e8c6a;
+  --butter: #f2dca6;
+  --mist: #bfd6e2;
+}
+html[data-festival="christmas"].dark {
+  --paper: #151f1c;
+  --paper-deep: #0f1715;
+  --card: #1e2b27;
+  --rose: #e06c72;
+  --rose-deep: #e88288;
+  --rose-soft: #3d2225;
+  --matcha: #365842;
+  --butter: #54492c;
+  --mist: #2d424d;
+}
+
+html[data-festival="romance"]:not(.dark) {
+  --rose: #e0768f;
+  --rose-deep: #b84a68;
+  --rose-soft: #fce2ea;
+  --peach: #f9d4c6;
+  --matcha: #9bc1a3;
+}
+html[data-festival="romance"].dark {
+  --rose: #ee8ca3;
+  --rose-deep: #f2a1b4;
+  --rose-soft: #472733;
+}
+
+html[data-festival="anniversary"]:not(.dark) {
+  --butter: #f6df98;
+  --rose: #d97a7e;
+  --rose-deep: #b34f56;
+  --rose-soft: #fbe8e3;
+}
+html[data-festival="anniversary"].dark {
+  --butter: #594b28;
+  --rose: #eba094;
+  --rose-deep: #f3b5ab;
+}
+
+html[data-festival="newyear"]:not(.dark) {
+  --rose: #d45248;
+  --rose-deep: #ab362e;
+  --rose-soft: #fce5df;
+  --butter: #f6da8a;
+  --peach: #f7c7a3;
+}
+html[data-festival="newyear"].dark {
+  --rose: #eb7368;
+  --rose-deep: #f28d84;
+  --rose-soft: #472420;
+  --butter: #5b4922;
 }
 
 @theme inline {
@@ -130,9 +285,10 @@
   --color-env-flap: var(--env-flap);
   --color-cream: var(--cream);
 
-  --font-hand: "Emoji-First", "LXGW WenKai", "LXGW WenKai Lite", "Kaiti SC", "STKaiti", serif;
-  --font-script: "Emoji-First", "Caveat", "LXGW WenKai", cursive;
-  --font-round: "Emoji-First", "Baloo 2", "LXGW WenKai", sans-serif;
+  --font-hand: var(--hand-family);
+  --font-storybook: var(--hand-family);
+  --font-script: var(--script-family);
+  --font-round: var(--round-family);
 
   --shadow-card: var(--elev-1);
   --shadow-lifted: var(--elev-2);
@@ -608,6 +764,456 @@ body {
 .twinkle {
   animation: twinkle var(--tw-d, 3s) ease-in-out infinite;
   animation-delay: var(--tw-delay, 0s);
+}
+
+/* ==========================================================================
+   水彩绘本花园风（Storybook Watercolor）深度结构与视觉重塑层
+   仅在默认绘本模式下生效；切回原版奶油手账风（data-style="scrapbook"）时自动退场
+   ========================================================================== */
+
+html[data-style="scrapbook"] .storybook-only {
+  display: none !important;
+}
+html:not([data-style="scrapbook"]) .scrapbook-only {
+  display: none !important;
+}
+
+/* 绘本主字体与章节标题衬线排版 */
+html:not([data-style="scrapbook"]) body {
+  font-family: var(--font-storybook);
+}
+html:not([data-style="scrapbook"]) h1,
+html:not([data-style="scrapbook"]) h2,
+html:not([data-style="scrapbook"]) h3 {
+  font-family: var(--font-storybook);
+  letter-spacing: 0.04em;
+}
+html:not([data-style="scrapbook"]) main header.text-center h1 {
+  position: relative;
+  display: inline-block;
+  padding: 0 1.5rem;
+}
+html:not([data-style="scrapbook"]) main header.text-center h1::before,
+html:not([data-style="scrapbook"]) main header.text-center h1::after {
+  content: "✿";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.95rem;
+  color: var(--rose);
+  opacity: 0.85;
+}
+html:not([data-style="scrapbook"]) main header.text-center h1::before {
+  left: 0;
+}
+html:not([data-style="scrapbook"]) main header.text-center h1::after {
+  right: 0;
+}
+
+/* 精装绘本整页画框外壳 */
+html:not([data-style="scrapbook"]) .storybook-shell {
+  position: relative;
+  margin-top: 1rem;
+  padding: 1.5rem 0.95rem 2.25rem;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 28px;
+  box-shadow: var(--elev-2);
+}
+@media (min-width: 640px) {
+  html:not([data-style="scrapbook"]) .storybook-shell {
+    margin-top: 1.5rem;
+    padding: 2.25rem 2.5rem 3rem;
+    border-radius: 32px;
+  }
+}
+html:not([data-style="scrapbook"]) .storybook-shell::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--rose) 28%, transparent);
+  border-radius: 21px;
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  html:not([data-style="scrapbook"]) .storybook-shell::before {
+    border-radius: 25px;
+  }
+}
+
+/* 首页绘本扉页对称版式（替代手账左右不对称排布） */
+html:not([data-style="scrapbook"]) .hero-spread {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 2.5rem;
+  min-height: auto;
+  padding-top: 0.75rem;
+  padding-bottom: 1.5rem;
+}
+html:not([data-style="scrapbook"]) .hero-frontispiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 42rem;
+}
+html:not([data-style="scrapbook"]) .hero-frontispiece .hero-actions {
+  justify-content: center;
+}
+html:not([data-style="scrapbook"]) .hero-day-counter {
+  margin-top: 1.5rem;
+  padding: 1rem 2rem;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--paper-warm) 85%, transparent);
+  box-shadow: var(--elev-1);
+}
+html:not([data-style="scrapbook"]) .hero-day-counter > div {
+  justify-content: center;
+}
+
+.watercolor-wash-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--rose-soft) 72%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 88% 22%, color-mix(in srgb, var(--matcha) 30%, transparent) 0%, transparent 44%),
+    radial-gradient(circle at 22% 84%, color-mix(in srgb, var(--mist) 34%, transparent) 0%, transparent 46%),
+    radial-gradient(circle at 84% 88%, color-mix(in srgb, var(--peach) 28%, transparent) 0%, transparent 40%);
+}
+.dark .watercolor-wash-bg {
+  opacity: 0.45;
+}
+html[data-style="scrapbook"] .watercolor-wash-bg {
+  display: none;
+}
+
+/* 绘本模式下：彻底退场撕边和纸胶带，所有卡片改为 0° 端正插画排版 */
+html:not([data-style="scrapbook"]) .washi-tape {
+  display: none !important;
+}
+html:not([data-style="scrapbook"]) .timeline-vine {
+  color: var(--matcha);
+}
+html:not([data-style="scrapbook"]) .polaroid-frame,
+html:not([data-style="scrapbook"]) .sticky-note,
+html:not([data-style="scrapbook"]) .storybook-upright {
+  transform: none !important;
+}
+@media (hover: hover) {
+  html:not([data-style="scrapbook"]) .sticky-note:hover {
+    translate: 0 -4px;
+  }
+  html:not([data-style="scrapbook"]) button.group:hover > .storybook-upright {
+    translate: 0 -6px;
+  }
+}
+
+/* 绘本画纸卡：边角轻染水彩 + 内层手绘虚线画框 */
+html:not([data-style="scrapbook"]) .card-paper {
+  background-image:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--rose-soft) 52%, transparent), transparent 46%),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--matcha) 24%, transparent), transparent 48%);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+html:not([data-style="scrapbook"]).dark .card-paper {
+  background-image:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--rose-soft) 45%, transparent), transparent 46%),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--matcha) 32%, transparent), transparent 48%);
+  border-color: color-mix(in srgb, var(--rose) 20%, transparent);
+}
+html:not([data-style="scrapbook"]) .card-paper::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 14px;
+  pointer-events: none;
+  filter: url(#storybook-sketch);
+}
+@media (min-width: 640px) {
+  html:not([data-style="scrapbook"]) .card-paper::before {
+    border-radius: 17px;
+  }
+}
+
+/* 绘本拱形插画相框：上圆下方 + 内衬装裱边框（彻底脱离拍立得直角） */
+html:not([data-style="scrapbook"]) .polaroid-frame {
+  background: var(--card);
+  border-radius: 26px 26px 16px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  padding: 0.85rem 0.85rem 0.75rem;
+  box-shadow:
+    0 8px 24px rgba(67, 58, 63, 0.07),
+    inset 0 0 0 4px color-mix(in srgb, var(--paper-warm) 90%, transparent);
+  transition: translate 0.45s var(--ease-spring), box-shadow 0.45s var(--ease-spring);
+}
+@media (hover: hover) {
+  html:not([data-style="scrapbook"]) .polaroid-frame:hover {
+    translate: 0 -6px;
+    box-shadow: var(--elev-2), inset 0 0 0 4px color-mix(in srgb, var(--paper-warm) 90%, transparent);
+  }
+}
+html:not([data-style="scrapbook"]) .polaroid-back {
+  border-radius: 26px 26px 16px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+html:not([data-style="scrapbook"]).dark .polaroid-frame {
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
+  box-shadow: var(--elev-1), inset 0 0 0 4px color-mix(in srgb, var(--paper-warm) 80%, transparent);
+}
+html:not([data-style="scrapbook"]).dark .polaroid-caption,
+html:not([data-style="scrapbook"]).dark .polaroid-caption * {
+  color: var(--ink);
+}
+html:not([data-style="scrapbook"]).dark .polaroid-caption [data-tag-pill] {
+  color: var(--sticky-ink);
+}
+html:not([data-style="scrapbook"]) .polaroid-photo-inner {
+  border-radius: 20px 20px 8px 8px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: none;
+}
+
+/* 《Florence》绘本漫画对话气泡：实线绘本边框 + 底部对话小尾巴 + 顶部水彩彩条 */
+html:not([data-style="scrapbook"]) .sticky-note {
+  border-radius: 20px;
+  background: var(--card);
+  border: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--tone) 85%, var(--ink));
+  padding-top: 1.45rem;
+}
+html:not([data-style="scrapbook"]) .sticky-note::before {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 28px;
+  width: 18px;
+  height: 18px;
+  background: var(--card);
+  border-right: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+html:not([data-style="scrapbook"]) .sticky-note::after {
+  inset: 0 0 auto 0;
+  width: auto;
+  height: 8px;
+  border-radius: 18px 18px 0 0;
+  background: var(--tone);
+  border: none;
+  filter: none;
+  pointer-events: none;
+}
+html:not([data-style="scrapbook"]).dark .sticky-note,
+html:not([data-style="scrapbook"]).dark .sticky-note * {
+  color: var(--ink);
+}
+
+/* 花园日期胶囊与印章环 */
+html:not([data-style="scrapbook"]) .datestamp {
+  background: color-mix(in srgb, var(--rose-soft) 55%, transparent);
+  border-color: color-mix(in srgb, var(--rose-deep) 40%, transparent);
+  color: var(--rose-deep);
+}
+html:not([data-style="scrapbook"]) .stamp-circle::before,
+html:not([data-style="scrapbook"]) .grade-stamp::before {
+  filter: url(#storybook-sketch);
+}
+
+/* 山茶花压花火漆 */
+html:not([data-style="scrapbook"]) .wax-seal {
+  background: radial-gradient(circle at 35% 30%, #e07b80, #c4565d 60%, #a5434a);
+}
+
+/* 绘本波浪下划线 */
+html:not([data-style="scrapbook"]) .scribble::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7 Q 16 2 30 6 T 58 5' fill='none' stroke='%23DE7D82' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")
+    repeat-x bottom / 60px 10px;
+}
+
+/* 按钮水彩渐变与植物柔影 */
+html:not([data-style="scrapbook"]) .btn-primary {
+  background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--rose-deep) 28%, transparent);
+}
+html:not([data-style="scrapbook"]) .btn-primary:hover {
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--rose-deep) 36%, transparent);
+}
+html:not([data-style="scrapbook"]) .btn-ghost {
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+}
+
+/* 圣诞等节日水彩底景、画框描边、顶部积雪镶边与全屏氛围粒子动画 */
+html[data-festival="christmas"] .watercolor-wash-bg {
+  background-image:
+    radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--rose-soft) 80%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 88% 20%, color-mix(in srgb, var(--matcha) 36%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 22% 84%, color-mix(in srgb, var(--mist) 42%, transparent) 0%, transparent 46%),
+    radial-gradient(circle at 84% 88%, color-mix(in srgb, var(--butter) 38%, transparent) 0%, transparent 42%);
+}
+
+html[data-festival="christmas"]:not([data-style="scrapbook"]) .storybook-shell {
+  border-color: color-mix(in srgb, var(--matcha) 55%, var(--ink) 20%);
+}
+html[data-festival="christmas"]:not([data-style="scrapbook"]) .storybook-shell::before {
+  border-color: color-mix(in srgb, var(--rose) 42%, transparent);
+}
+
+.festival-snow-cap {
+  position: absolute;
+  top: -1px;
+  left: 3.5rem;
+  right: 3.5rem;
+  height: 12px;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.96) 0 10px, transparent 11px),
+    radial-gradient(circle at 30% 0%, rgba(255, 255, 255, 0.9) 0 8px, transparent 9px),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.96) 0 11px, transparent 12px),
+    radial-gradient(circle at 72% 0%, rgba(255, 255, 255, 0.9) 0 8px, transparent 9px),
+    radial-gradient(circle at 88% 0%, rgba(255, 255, 255, 0.95) 0 10px, transparent 11px);
+  filter: drop-shadow(0 2px 4px rgba(105, 140, 170, 0.25));
+}
+
+@keyframes festival-snow-fall {
+  0% {
+    transform: translate3d(0, -6vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--fp-sway, 36px), 52vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0) rotate(360deg);
+  }
+}
+
+@keyframes festival-petal-fall {
+  0% {
+    transform: translate3d(0, -6vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--fp-sway, 44px), 52vh, 0) rotate(140deg) scale(1.06);
+  }
+  100% {
+    transform: translate3d(calc(var(--fp-sway, 44px) * -0.4), 112vh, 0) rotate(290deg);
+  }
+}
+
+@keyframes festival-star-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--fp-sway, 24px), -110vh, 0) scale(1.15) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.festival-particle-snow {
+  animation: festival-snow-fall var(--fp-dur, 12s) linear infinite;
+  animation-delay: var(--fp-delay, 0s);
+  will-change: transform;
+}
+.festival-particle-petal {
+  animation: festival-petal-fall var(--fp-dur, 11s) ease-in-out infinite;
+  animation-delay: var(--fp-delay, 0s);
+  will-change: transform;
+}
+.festival-particle-rise {
+  animation: festival-star-float var(--fp-dur, 10s) ease-out infinite;
+  animation-delay: var(--fp-delay, 0s);
+  will-change: transform, opacity;
+}
+
+@keyframes festival-fw-trail {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 60px) scaleY(1);
+  }
+  8% {
+    opacity: 0.95;
+  }
+  26% {
+    opacity: 0.9;
+    transform: translate(-50%, 0) scaleY(0.3);
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0) scaleY(0.1);
+  }
+}
+
+@keyframes festival-fw-core {
+  0%,
+  23% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.35);
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+}
+
+@keyframes festival-fw-bloom {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+  29% {
+    opacity: 1;
+    transform: scale(0.42);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1) translateY(4px);
+  }
+  82% {
+    opacity: 0.45;
+    transform: scale(1.12) translateY(18px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16) translateY(26px);
+  }
+}
+
+.festival-fw-trail {
+  animation: festival-fw-trail var(--fw-dur, 3.6s) ease-out infinite;
+  animation-delay: var(--fw-delay, 0s);
+  will-change: transform, opacity;
+}
+.festival-fw-core {
+  animation: festival-fw-core var(--fw-dur, 3.6s) ease-out infinite;
+  animation-delay: var(--fw-delay, 0s);
+  will-change: transform, opacity;
+}
+.festival-fw-bloom {
+  animation: festival-fw-bloom var(--fw-dur, 3.6s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: var(--fw-delay, 0s);
+  will-change: transform, opacity;
 }
 
 /* 温柔对待减少动态偏好的读者 */

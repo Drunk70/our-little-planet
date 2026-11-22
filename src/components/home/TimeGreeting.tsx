@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { Sticker } from "@/components/journal/Sticker";
+import { useActiveFestival } from "@/components/FestivalAtmosphere";
 import { cn } from "@/lib/cn";
 
 const NIGHT = ["这么晚还没睡呀", "夜里翻这些，会做个好梦吧", "嘘，星星困了，本子还醒着", "睡不着的话，就多翻两页"];
@@ -56,22 +57,24 @@ function getGreeting(startDate: string): string {
   return cached.line;
 }
 
-/** 首页的时间感知问候：按访问时刻（和纪念日）换一句页边小字，每次进来都可能不一样 */
+/** 首页的时间感知问候：按访问时刻（和纪念日/节日）换一句页边小字，每次进来都可能不一样 */
 export function TimeGreeting({ startDate, className }: { startDate: string; className?: string }) {
   const line = useSyncExternalStore(emptySubscribe, () => getGreeting(startDate), serverSnapshot);
+  const activeFestival = useActiveFestival(startDate);
+  const displayLine = activeFestival ? activeFestival.greeting : line;
 
   return (
     <p aria-live="polite" className={cn("flex min-h-7 items-center font-script text-xl text-ink-soft/90", className)}>
-      {line && (
+      {displayLine && (
         <motion.span
-          key={line}
+          key={displayLine}
           className="inline-flex items-center gap-1.5"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 1.1, ease: "easeOut" }}
         >
           <Sticker name="sparkle" className="size-4 shrink-0 text-rose/70" />
-          {line}
+          {displayLine}
         </motion.span>
       )}
     </p>

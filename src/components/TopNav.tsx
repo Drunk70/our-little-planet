@@ -8,6 +8,7 @@ import {
   ChatTeardropText,
   EnvelopeSimple,
   FilmSlate,
+  FlowerLotus,
   Heart,
   HouseSimple,
   Images,
@@ -21,6 +22,8 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import type { SectionKey } from "@/lib/settings";
+import { useActiveFestival } from "@/components/FestivalAtmosphere";
+import { StyleToggle, useJournalStyle } from "@/components/StyleToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { READER_NAME } from "@/lib/reader";
 
@@ -45,6 +48,7 @@ export function TopNav({
   author,
   reader = false,
   sections,
+  startDate = "",
 }: {
   title: string;
   author: boolean;
@@ -52,11 +56,16 @@ export function TopNav({
   reader?: boolean;
   /** 各栏目对访客是否公开（读者登录后忽略） */
   sections?: Partial<Record<SectionKey, boolean>>;
+  /** 在一起纪念日，用于自动检测周年/纪念日节日彩蛋 */
+  startDate?: string;
 }) {
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   const reduce = useReducedMotion();
+  const style = useJournalStyle();
+  const isStorybook = style === "storybook";
+  const activeFestival = useActiveFestival(startDate);
   const [rain, setRain] = useState<{ id: number; drops: HeartDrop[] } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -99,8 +108,20 @@ export function TopNav({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur">
-        <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-3.5 sm:h-16 sm:px-6">
+      <header
+        className={
+          isStorybook
+            ? "sticky top-2 z-40 px-3 sm:top-4 sm:px-6"
+            : "sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur"
+        }
+      >
+        <nav
+          className={
+            isStorybook
+              ? "mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border-2 border-ink/15 bg-card/90 px-4 shadow-lifted backdrop-blur-md sm:h-15 sm:px-5"
+              : "mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-3.5 sm:h-16 sm:px-6"
+          }
+        >
           {/* 左侧：Logo 与手账名（移动端也优雅展示，绝不隐藏） */}
           <Link
             href="/"
@@ -108,8 +129,16 @@ export function TopNav({
             onClick={onLogoTap}
             className="group flex min-w-0 items-center gap-2.5 transition active:scale-95"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-rose-soft text-rose-deep shadow-sm transition-transform duration-300 ease-spring group-hover:scale-110">
-              <Heart weight="fill" className="size-4.5" />
+            <span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-rose-soft text-rose-deep shadow-sm transition-transform duration-300 ease-spring group-hover:scale-110">
+              {isStorybook ? <FlowerLotus weight="fill" className="size-4.5" /> : <Heart weight="fill" className="size-4.5" />}
+              {activeFestival?.id === "christmas" && (
+                <span
+                  aria-hidden
+                  className="absolute -right-1.5 -top-1.5 text-xs leading-none drop-shadow-xs"
+                >
+                  🎄
+                </span>
+              )}
             </span>
             <span className="truncate font-hand text-lg font-bold text-ink sm:text-xl">{title}</span>
           </Link>
@@ -124,7 +153,7 @@ export function TopNav({
                   className={cn(
                     "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-bold transition-all duration-300 ease-spring",
                     isActive(href)
-                      ? cn(active, "-translate-y-px shadow-sm")
+                      ? cn(active, isStorybook ? "-translate-y-px border border-ink/15 shadow-xs" : "-translate-y-px shadow-sm")
                       : "text-ink-soft hover:bg-ink/5 hover:text-ink"
                   )}
                 >
@@ -161,6 +190,7 @@ export function TopNav({
                 <span>记一笔</span>
               </Link>
             )}
+            <StyleToggle />
             <ThemeToggle />
             {!reader && (
               <Link
@@ -263,14 +293,17 @@ export function TopNav({
                   <Sparkle weight="fill" className="size-4.5 text-rose-deep" />
                   <span className="font-hand text-lg font-bold text-ink">翻翻其他角落</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setMoreOpen(false)}
-                  aria-label="收起"
-                  className="grid size-8 place-items-center rounded-full text-ink-soft transition hover:bg-ink/5"
-                >
-                  <X weight="bold" className="size-4" />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <StyleToggle />
+                  <button
+                    type="button"
+                    onClick={() => setMoreOpen(false)}
+                    aria-label="收起"
+                    className="grid size-8 place-items-center rounded-full text-ink-soft transition hover:bg-ink/5"
+                  >
+                    <X weight="bold" className="size-4" />
+                  </button>
+                </div>
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-2.5">
