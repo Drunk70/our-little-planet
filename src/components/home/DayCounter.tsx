@@ -17,11 +17,17 @@ export function DayCounter({ startDate, className }: { startDate: string; classN
   }, [startDate]);
 
   const reduce = useReducedMotion();
-  const [n, setN] = useState<number | null>(reduce ? days : 0);
+  // 首帧与服务端一致；减少动态效果的偏好在挂载后应用。
+  const [n, setN] = useState<number | null>(0);
   const shown = n ?? 0;
 
   useEffect(() => {
-    if (days === null || reduce) return;
+    if (days === null) return;
+    if (reduce) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setN(days);
+      return;
+    }
     const controls = animate(0, days, {
       duration: 1.8,
       ease: [0.16, 1, 0.3, 1],
