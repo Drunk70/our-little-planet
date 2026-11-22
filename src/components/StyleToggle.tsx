@@ -35,8 +35,18 @@ export function StyleToggle({ className }: { className?: string }) {
   const [style, setStyle] = useState<JournalStyle | null>(null);
 
   useEffect(() => {
+    // 水合可能把 html 属性恢复为服务端默认值，挂载后再恢复用户保存的偏好。
+    try {
+      const saved = localStorage.getItem(STYLE_KEY);
+      if (saved === "storybook" || saved === "scrapbook") {
+        document.documentElement.dataset.style = saved;
+      }
+    } catch {
+      /* 存储不可用时沿用当前风格 */
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStyle(readStyle());
+    window.dispatchEvent(new Event(STYLE_EVENT));
     const onSync = () => setStyle(readStyle());
     window.addEventListener(STYLE_EVENT, onSync);
     return () => window.removeEventListener(STYLE_EVENT, onSync);
