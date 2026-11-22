@@ -18,7 +18,13 @@ function CountUp({ to, run }: { to: number; run: boolean }) {
   const reduced = useReducedMotion();
   const [n, setN] = useState(0);
   useEffect(() => {
-    if (!run || reduced) return;
+    if (reduced) {
+      // 首帧保持与服务端一致，挂载后直接显示终值。
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setN(to);
+      return;
+    }
+    if (!run) return;
     const controls = animate(0, to, {
       duration: 0.9,
       ease: "easeOut",
@@ -26,7 +32,7 @@ function CountUp({ to, run }: { to: number; run: boolean }) {
     });
     return () => controls.stop();
   }, [run, to, reduced]);
-  return <>{reduced ? to : n}</>;
+  return <>{n}</>;
 }
 
 /** 甜度计：半圆表盘，指针甩到头还在红区里抖——量程不足，怪不得我们 */
