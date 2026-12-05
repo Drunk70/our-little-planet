@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       ],
+    }, {
+      source: "/api/media/:id",
+      headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; sandbox; frame-ancestors 'none'" }],
     }];
   },
   // 原生模块和自带 WASM 的包不做打包，运行时按 Node 原生方式加载
