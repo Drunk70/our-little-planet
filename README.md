@@ -231,8 +231,8 @@ npm run dev                  # 打开 http://localhost:3000
 
 | 变量 | 用途 | 默认 |
 |---|---|---|
-| `AUTH_SECRET` | 签名密钥，`openssl rand -hex 32` 生成一次，别换 | 无（必须设置） |
-| `READER_PASSWORD` | 解锁手账的密码，给她用的，建议用纪念日数字 | `0520` |
+| `AUTH_SECRET` | 认证密钥，`openssl rand -hex 32` 生成；生产环境拒绝空值和示例值 | 无（必须设置） |
+| `READER_PASSWORD` | 解锁手账的密码，给她用的；正式站设置独立口令 | `0520`（仅本地开发） |
 | `AUTHOR_PASSWORD` | 作者口令，你自己记内容用，别告诉她 | `write-for-her` |
 | `AUTHOR_SESSION_HOURS` | 作者会话几小时后过期（登录时勾「这台设备是我自己的」则 30 天） | `6` |
 | `NEXT_PUBLIC_READER_NAME` | 界面上对她的称呼：「仅她可见」「她的专属入口」……换成她的昵称 | `她` |
@@ -242,7 +242,7 @@ npm run dev                  # 打开 http://localhost:3000
 | `DEMO_RESET_MINUTES` | 演示站多少分钟自动重置一次 | `5` |
 | `OSS_BUCKET` / `OSS_ENDPOINT` / `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` | 阿里云 OSS，四项都填才启用（见下） | 无（可选） |
 
-改了 `AUTH_SECRET` 或 `NEXT_PUBLIC_READER_NAME` 需要重新 `npm run build`。
+修改密码或 `AUTH_SECRET` 后重启网站即可，无需构建，旧登录会同时失效。修改 `NEXT_PUBLIC_READER_NAME` 才需要重新 `npm run build`。生产构建与启动前须配置非示例的认证密钥和两个密码，具体见 [部署与密码说明](docs/server-deployment.md#修改网站密码)。
 
 ## 日常怎么用
 
@@ -325,11 +325,12 @@ pm2 start "npm run start" --name journal       # 或用 systemd
 
 ## 隐私与安全
 
-- **锁是真实的数据门**：没解锁时，任何页面和媒体接口都不返回内容；彩蛋在揭晓日之前连存在都不会暴露。
+- **锁是真实的数据门**：没解锁时不返回私密记录和媒体；作者主动设为公开的内容可供访客查看。
 - `robots.txt` 禁止一切爬虫，页面也带 `noindex`。
 - 照片、视频、数据库都在 `data/`（已在 `.gitignore` 里），不会进 git。
 - 作者会话默认 6 小时过期，在别人手机上登录过后台也不会一直挂着。
-- 访客记录只记 IP 层面的信息（城市由公开 GeoIP 接口解析并缓存），拿不到任何账号身份。
+- 访客记录只记 IP、访问路径和浏览器等信息；城市只显示已有缓存，不再向第三方发送 IP。
+- 生产环境拒绝缺失或示例认证配置；改密码后旧登录失效，退出时撤销当前设备会话。彩蛋密码以 scrypt 哈希保存。详见 [部署与安全说明](docs/server-deployment.md)。
 
 ## 技术栈与设计
 

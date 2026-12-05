@@ -2,6 +2,7 @@ import Database from "better-sqlite3";
 import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { DEMO_RESET_MINUTES, IS_DEMO } from "./demo";
+import { migrateEggPasswords } from "./password-hash.mjs";
 
 export const DATA_DIR = path.join(process.cwd(), "data");
 export const MEDIA_DIR = path.join(DATA_DIR, "media");
@@ -234,6 +235,7 @@ function getDb(): Database.Database {
       }, DEMO_RESET_MINUTES * 60_000);
       timer.unref();
     }
+    migrateEggPasswords(db);
     globalThis.__journalDb = db;
   }
   return globalThis.__journalDb;

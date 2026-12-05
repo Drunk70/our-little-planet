@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { after } from "next/server";
 import { ArrowLeft, GlobeHemisphereWest, MapPin, Phone, Robot } from "@phosphor-icons/react/dist/ssr";
 import { isAuthor } from "@/lib/auth";
-import { recordGuestVisitFor, ensureGeo, geoFromCache, visitorStats } from "@/lib/visitors";
+import { recordGuestVisitFor, geoFromCache, visitorStats } from "@/lib/visitors";
 import { PenGate } from "@/components/write/PenGate";
 import { DoodleDivider } from "@/components/journal/DoodleDivider";
 import { Sticker } from "@/components/journal/Sticker";
@@ -44,12 +43,8 @@ export default async function VisitorsPage() {
   if (!(await isAuthor())) return <PenGate />;
   const stats = visitorStats();
   const ips = stats.visitors.map((v) => v.ip);
-  // 页面只读缓存（秒开）；没解析到的先显示「解析中…」，外部 GeoIP 查询放到
-  // 响应结束后的后台去做，下次刷新就能看到城市——别让接口拖住整页渲染
+  // 保留已有城市缓存，不再将访客 IP 发给第三方。
   const geo = geoFromCache(ips);
-  after(async () => {
-    await ensureGeo(ips);
-  });
 
   return (
     <div className="py-10">

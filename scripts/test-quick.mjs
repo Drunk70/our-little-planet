@@ -29,6 +29,7 @@ function loadSource(filename) {
     const base = name.startsWith("@/") ? path.join(root, "src", name.slice(2)) : path.resolve(path.dirname(filename), name);
     const source = [base, `${base}.ts`, `${base}.tsx`].find((candidate) => existsSync(candidate));
     assert.ok(source, `Missing import: ${name}`);
+    if (source.endsWith(".mjs")) return localRequire(source);
     return loadSource(source);
   };
   new Function("require", "module", "exports", js)(require_, record, record.exports);

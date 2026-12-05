@@ -93,7 +93,7 @@ export function EggForm({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className={fieldCls}
-          placeholder="只有她知道的那串字"
+          placeholder={initial ? "留空保留原密码，填写则更换" : "只有她知道的那串字"}
           autoComplete="off"
         />
       </div>

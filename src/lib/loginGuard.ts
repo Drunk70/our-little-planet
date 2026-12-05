@@ -4,6 +4,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { authSecret, checkPassword } from "./auth";
 import { IS_DEMO } from "./demo";
+import { verifyPassword } from "./password-hash.mjs";
 import { createLoginRateLimit, loginIdentity, type LoginRole } from "./login-rate-limit.mjs";
 
 declare global {
@@ -76,8 +77,7 @@ export function guardedUnlock(
   expected: string,
 ): NextResponse | null {
   const verdict = guardedAttempt(request, () => {
-    if (typeof password !== "string" || password.length === 0) return null;
-    return password === expected ? "reader" : null;
+    return verifyPassword(password, expected) ? "reader" : null;
   }, "这串密码不对哦，再想想？");
   return verdict instanceof NextResponse ? verdict : null;
 }

@@ -4,8 +4,8 @@ import {
   COOKIE_OPTS,
   READER_COOKIE,
   authorCookieOpts,
-  authorToken,
-  tokenFor,
+  startLoginSession,
+  revokeCurrentSessions,
 } from "@/lib/auth";
 import { guardedLogin } from "@/lib/loginGuard";
 
@@ -21,18 +21,18 @@ export async function POST(req: Request) {
   } | null;
   const role = guardedLogin(req, body?.password);
   if (role instanceof NextResponse) return role;
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(READER_COOKIE, tokenFor("reader"), COOKIE_OPTS);
-  if (role === "author") {
-    res.cookies.set(AUTHOR_COOKIE, authorToken(), authorCookieOpts(body?.remember === true));
-  }
+  const session = await startLoginSession(role, body?.remember === true);
+  const res = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  res.cookies.set(READER_COOKIE, session.reader, COOKIE_OPTS);
+  if (session.author) res.cookies.set(AUTHOR_COOKIE, session.author, authorCookieOpts(body?.remember === true));
+  else res.cookies.delete(AUTHOR_COOKIE);
   return res;
 }
 
 /** 合上本子 */
 export async function DELETE() {
-  const res = NextResponse.json({ ok: true });
-  res.cookies.delete(READER_COOKIE);
-  res.cookies.delete(AUTHOR_COOKIE);
+  const names = await revokeCurrentSessions();
+  const res = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  for (const name of names) res.cookies.delete(name);
   return res;
 }

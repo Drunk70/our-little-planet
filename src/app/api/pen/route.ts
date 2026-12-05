@@ -4,8 +4,7 @@ import {
   COOKIE_OPTS,
   READER_COOKIE,
   authorCookieOpts,
-  authorToken,
-  tokenFor,
+  startLoginSession,
 } from "@/lib/auth";
 import { guardedLogin } from "@/lib/loginGuard";
 
@@ -20,8 +19,9 @@ export async function POST(req: Request) {
   } | null;
   const role = guardedLogin(req, body?.password, true);
   if (role instanceof NextResponse) return role;
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(AUTHOR_COOKIE, authorToken(), authorCookieOpts(body?.remember === true));
-  res.cookies.set(READER_COOKIE, tokenFor("reader"), COOKIE_OPTS);
+  const session = await startLoginSession("author", body?.remember === true);
+  const res = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  res.cookies.set(AUTHOR_COOKIE, session.author!, authorCookieOpts(body?.remember === true));
+  res.cookies.set(READER_COOKIE, session.reader, COOKIE_OPTS);
   return res;
 }

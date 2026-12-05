@@ -6,6 +6,7 @@ import { Lock, LockKeyOpen } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { BookFlip } from "./BookFlip";
 import { READER_NAME } from "@/lib/reader";
+import { safeRedirectPath } from "@/lib/safe-redirect.mjs";
 
 /** 日记本锁扣：输入那串只有你们俩懂的密码。
  *  解开的瞬间不急着跳页——锁扣先弹开，然后全屏演一段「翻开本子」，翻页演完再进首页。
@@ -22,7 +23,7 @@ export function LockForm({ next, demoHint }: { next?: string; demoHint?: string 
   const reduce = useReducedMotion();
 
   function goHome() {
-    window.location.href = next && next.startsWith("/") ? next : "/";
+    window.location.href = safeRedirectPath(next);
   }
 
   async function submit(e: React.FormEvent) {

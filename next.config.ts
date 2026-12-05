@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    }];
+  },
   // 原生模块和自带 WASM 的包不做打包，运行时按 Node 原生方式加载
   serverExternalPackages: ["better-sqlite3", "sharp", "heic-convert", "libheif-js"],
   // 部署时可用 NEXT_DIST_DIR=.next-new 先在旁边构建，完成后整体换名上线，

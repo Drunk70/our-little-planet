@@ -1,6 +1,5 @@
 import { cookies, headers } from "next/headers";
 import { db } from "./db";
-import { IS_DEMO } from "./demo";
 import { newId, nowISO } from "./ids";
 import { AUTHOR_COOKIE, READER_COOKIE } from "./auth";
 
@@ -151,137 +150,28 @@ export function visitorStats(): {
   return { uv: total.uv, pv: total.pv, todayUv: today.uv, todayPv: today.pv, botPv: bots, visitors, recent };
 }
 
-/* ---- IP → 城市解析（ip-api.com 免费 GeoIP，查过就缓存） ---- */
+/* ---- 城市信息只使用已有本地缓存，访客 IP 不再发送给第三方 ---- */
 
 export type GeoInfo = { city: string; region: string | null; isp: string | null };
-
-/** 查询失败后的重试间隔：10 分钟。免费接口限 45 次/分钟，限流抖动几分钟就能自愈，
- *  别一锁好几天（那会让「新加坡」这类已见过的城市长时间显示成未知） */
-const RETRY_MS = 10 * 60_000;
-/** 每次后台渲染最多查几个新 IP：既控限流，也别拖慢页面 */
-const LOOKUPS_PER_RENDER = 8;
-/** 同一时刻只允许一批外部查询在跑：链接预取和真实点击常会并发渲染同一个后台页，
- *  两批并发查询既浪费限流额度，还可能一成一败互相覆盖 */
-let geoInFlight = false;
 
 function isPrivateIp(ip: string): boolean {
   return PRIVATE_IP_RE.test(ip) || ip.startsWith("::ffff:127.");
 }
 
-/** 落库永远不降级：查成功才写城市；查失败只刷新重试时间，已有的成功结果原样保留。
- *  （修复：早前失败会无条件覆盖成功，出现「先看到新加坡、刷新后变未知城市」） */
-function upsertGeo(ip: string, info: GeoInfo | null): void {
-  db.prepare(
-    `INSERT INTO guest_geo (ip, city, region, isp, ok, resolved_at) VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT(ip) DO UPDATE SET
-       city        = CASE WHEN excluded.ok = 1 THEN excluded.city   ELSE guest_geo.city   END,
-       region      = CASE WHEN excluded.ok = 1 THEN excluded.region ELSE guest_geo.region END,
-       isp         = CASE WHEN excluded.ok = 1 THEN excluded.isp    ELSE guest_geo.isp    END,
-       ok          = MAX(guest_geo.ok, excluded.ok),
-       resolved_at = excluded.resolved_at`
-  ).run(ip, info?.city ?? null, info?.region ?? null, info?.isp ?? null, info ? 1 : 0, nowISO());
-}
-
-/** 只读缓存的城市信息，不碰外部接口：页面渲染用这个，秒开。
- *  缓存里没有（或失败过期等重试）的给「解析中…」占位；
- *  真正的查询由页面渲染完之后用 after() 放到后台跑（ensureGeo） */
 export function geoFromCache(ips: string[]): Map<string, GeoInfo> {
   const out = new Map<string, GeoInfo>();
   const uniq = [...new Set(ips)].slice(0, 60);
-  if (uniq.length === 0) return out;
-  const freshLine = new Date(Date.now() - RETRY_MS).toISOString();
-  const rows = db
-    .prepare(`SELECT ip, city, region, isp, ok, resolved_at FROM guest_geo WHERE ip IN (${uniq.map(() => "?").join(",")})`)
-    .all(...uniq) as { ip: string; city: string | null; region: string | null; isp: string | null; ok: number; resolved_at: string }[];
-  const cached = new Map(rows.map((r) => [r.ip, r]));
+  if (!uniq.length) return out;
+  const rows = db.prepare(`SELECT ip, city, region, isp, ok FROM guest_geo WHERE ip IN (${uniq.map(() => "?").join(",")})`)
+    .all(...uniq) as { ip: string; city: string | null; region: string | null; isp: string | null; ok: number }[];
+  const cached = new Map(rows.map(r => [r.ip, r]));
   for (const ip of uniq) {
-    if (isPrivateIp(ip)) {
-      out.set(ip, { city: "本地/内网", region: null, isp: null });
-      continue;
-    }
-    const c = cached.get(ip);
-    if (c && (c.ok === 1 || c.resolved_at >= freshLine)) {
-      out.set(ip, { city: c.city ?? "未知城市", region: c.region, isp: c.isp });
-    } else {
-      out.set(ip, { city: "解析中…", region: null, isp: null });
-    }
+    const row = cached.get(ip);
+    out.set(ip, isPrivateIp(ip)
+      ? { city: "本地/内网", region: null, isp: null }
+      : row?.ok === 1
+        ? { city: row.city ?? "未知城市", region: row.region, isp: row.isp }
+        : { city: "未知城市", region: null, isp: null });
   }
-  return out;
-}
-
-/** 给一批 IP 补齐城市信息：内网 IP 直接标「本地网络」，公网 IP 查接口 */
-export async function ensureGeo(ips: string[]): Promise<Map<string, GeoInfo>> {
-  const out = new Map<string, GeoInfo>();
-  const uniq = [...new Set(ips)].slice(0, 60);
-  if (uniq.length === 0) return out;
-  const freshLine = new Date(Date.now() - RETRY_MS).toISOString();
-
-  const needLookup: string[] = [];
-  const rows = db
-    .prepare(`SELECT ip, city, region, isp, ok, resolved_at FROM guest_geo WHERE ip IN (${uniq.map(() => "?").join(",")})`)
-    .all(...uniq) as { ip: string; city: string | null; region: string | null; isp: string | null; ok: number; resolved_at: string }[];
-  const cached = new Map(rows.map((r) => [r.ip, r]));
-  for (const ip of uniq) {
-    if (isPrivateIp(ip)) {
-      out.set(ip, { city: "本地/内网", region: null, isp: null });
-      continue;
-    }
-    const c = cached.get(ip);
-    if (c && (c.ok === 1 || c.resolved_at >= freshLine)) {
-      out.set(ip, { city: c.city ?? "未知城市", region: c.region, isp: c.isp });
-      continue;
-    }
-    needLookup.push(ip);
-  }
-  if (needLookup.length === 0) return out;
-
-  if (IS_DEMO) {
-    // 演示站：不调外部 GeoIP 接口（公开演示访客多，免费额度很快被打爆），没缓存的一律未知城市
-    for (const ip of needLookup) out.set(ip, { city: "未知城市", region: null, isp: null });
-    return out;
-  }
-
-  // 另一批查询还在跑：这次先不查（没缓存的给占位），下回进来再看结果
-  if (geoInFlight) {
-    for (const ip of needLookup) out.set(ip, { city: "解析中…", region: null, isp: null });
-    return out;
-  }
-  geoInFlight = true;
-  try {
-    let rateLimited = false;
-    for (const ip of needLookup.slice(0, LOOKUPS_PER_RENDER)) {
-      if (rateLimited) {
-        out.set(ip, { city: "解析中…", region: null, isp: null });
-        continue;
-      }
-      let info: GeoInfo | null = null;
-      try {
-        const res = await fetch(
-          `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,regionName,city,isp&lang=zh-CN`,
-          { signal: AbortSignal.timeout(4000), headers: { "User-Agent": "our-little-planet-visitor-geo/1.0" } }
-        );
-        if (res.status === 429) {
-          // 免费额度用完：这一批剩下的都不查也不记失败，下次进来接着试
-          rateLimited = true;
-          out.set(ip, { city: "解析中…", region: null, isp: null });
-          continue;
-        }
-        if (res.ok) {
-          const d = (await res.json()) as { status?: string; country?: string; regionName?: string; city?: string; isp?: string };
-          if (d.status === "success") {
-            info = { city: d.city || d.country || "未知城市", region: d.regionName ?? null, isp: d.isp ?? null };
-          }
-        }
-      } catch {
-        /* 网络不通/超时：记失败，10 分钟后再试 */
-      }
-      upsertGeo(ip, info);
-      out.set(ip, info ?? { city: "未知城市", region: null, isp: null });
-    }
-  } finally {
-    geoInFlight = false;
-  }
-  // 这轮没轮到查的先给个占位
-  for (const ip of needLookup.slice(LOOKUPS_PER_RENDER)) out.set(ip, { city: "解析中…", region: null, isp: null });
   return out;
 }

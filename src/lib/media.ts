@@ -1,4 +1,8 @@
 import path from "node:path";
+import { lstatSync } from "node:fs";
+import { extFor, normalizeMime, MAX_UPLOAD_BYTES, validateMediaRegistration } from "./media-types.mjs";
+import { writeRequestFile } from "./media-io.mjs";
+export { extFor, normalizeMime, isAcceptedFile, MAX_UPLOAD_BYTES } from "./media-types.mjs";
 import { db, MEDIA_DIR, type MediaRow } from "./db";
 export type { MediaRow } from "./db";
 import { demoSampleBytes, demoSampleFor, IS_DEMO } from "./demo";
@@ -12,53 +16,7 @@ import {
   storageMode,
 } from "./storage";
 
-const EXT_BY_MIME: Record<string, string> = {
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-  "image/gif": ".gif",
-  "image/heic": ".heic",
-  "image/heif": ".heif",
-  "image/avif": ".avif",
-  "image/svg+xml": ".svg",
-  "video/mp4": ".mp4",
-  "video/quicktime": ".mov",
-  "video/webm": ".webm",
-  "audio/mp4": ".m4a",
-  "audio/x-m4a": ".m4a",
-  "audio/aac": ".aac",
-  "audio/mpeg": ".mp3",
-  "audio/wav": ".wav",
-  "audio/x-wav": ".wav",
-  "audio/webm": ".webm",
-  "audio/ogg": ".ogg",
-  "audio/flac": ".flac",
-  "audio/x-flac": ".flac",
-};
 
-const MIME_BY_EXT: Record<string, string> = {
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".gif": "image/gif",
-  ".heic": "image/heic",
-  ".heif": "image/heif",
-  ".avif": "image/avif",
-  ".svg": "image/svg+xml",
-  ".mp4": "video/mp4",
-  ".mov": "video/quicktime",
-  ".webm": "video/webm",
-  ".m4a": "audio/mp4",
-  ".aac": "audio/aac",
-  ".mp3": "audio/mpeg",
-  ".wav": "audio/wav",
-  ".ogg": "audio/ogg",
-  ".flac": "audio/flac",
-};
-
-/** 单文件上传上限：手机 4K 视频随便就超 300MB，放到 2GB（OSS 单次 PUT 上限 5GB，够用） */
-export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024;
 
 /** 照片墙上用的缩略图宽度（WebP，约 20-60KB 一张，流量是原图的 ~1/10） */
 export const THUMB_WIDTH = 480;
@@ -285,28 +243,8 @@ async function thumbAfterUpload(row: MediaRow): Promise<void> {
   }
 }
 
-export function extFor(mime: string, name: string): string {
-  if (EXT_BY_MIME[mime]) return EXT_BY_MIME[mime];
-  const dot = name.lastIndexOf(".");
-  if (dot > 0) {
-    const ext = name.slice(dot).toLowerCase();
-    if (MIME_BY_EXT[ext]) return ext;
-  }
-  return ".bin";
-}
 
-export function normalizeMime(mime: string, name: string): string {
-  if (EXT_BY_MIME[mime]) return mime;
-  const dot = name.lastIndexOf(".");
-  if (dot > 0) return MIME_BY_EXT[name.slice(dot).toLowerCase()] ?? mime;
-  return mime;
-}
 
-export function isAcceptedFile(mime: string, name: string): boolean {
-  if (EXT_BY_MIME[mime]) return true;
-  const dot = name.lastIndexOf(".");
-  return dot > 0 && Boolean(MIME_BY_EXT[name.slice(dot).toLowerCase()]);
-}
 
 export type PrepareResult = {
   mediaId: string;
@@ -334,13 +272,13 @@ export function prepareMediaUpload(name: string, rawMime: string): PrepareResult
 }
 
 /** 第二步（local 模式）：PUT 进来的文件体落到本地 data/media */
-export async function saveLocalDirect(mediaId: string, mime: string, name: string, buf: Buffer): Promise<string> {
+export async function saveLocalDirect(mediaId: string, mime: string, name: string, request: Request): Promise<{ filename: string; bytes: number }> {
+  if (!/^[a-f0-9]{8,16}$/.test(mediaId)) throw new Error("mediaId 不合法");
+  if (getMediaById(mediaId)) throw new Error("不能覆盖已经入册的文件");
   const ext = extFor(mime, name);
   const filename = `${mediaId}${ext}`;
-  if (IS_DEMO) return filename; // 演示站：文件体直接丢弃，complete 入库时会换成样例
-  const { writeFile } = await import("node:fs/promises");
-  await writeFile(path.join(MEDIA_DIR, filename), buf);
-  return filename;
+  const bytes = await writeRequestFile(request, IS_DEMO ? null : path.join(MEDIA_DIR, filename), MAX_UPLOAD_BYTES);
+  return { filename, bytes };
 }
 
 /** 服务端转好的 JPEG 落位：local 写盘，oss 由服务端代传（用同一个签名规则） */
@@ -383,29 +321,31 @@ export type CompleteInput = {
 
 /** 第三步：上传完成后入库。filename 列在 oss 模式存对象 key */
 export function completeMediaUpload(input: CompleteInput): MediaRow {
-  const ext = extFor(input.mime, input.key);
-  const expectedKey = objectKeyFor(input.mediaId, ext);
-  if (input.key !== expectedKey) {
-    throw new Error("对象 key 与登记不一致");
+  const { mime, filename } = validateMediaRegistration(input);
+  if (!IS_DEMO && storageMode() === "local") {
+    const actual = lstatSync(path.join(MEDIA_DIR, filename), { throwIfNoEntry: false });
+    if (!actual?.isFile() || actual.size !== input.bytes) throw new Error("文件尚未完整上传或文件大小不符");
   }
-  if (input.bytes <= 0 || input.bytes > MAX_UPLOAD_BYTES) {
-    throw new Error("文件大小不合法");
+  const existing = getMediaById(input.mediaId);
+  if (existing) {
+    if (existing.mime === mime && existing.bytes === input.bytes && existing.filename === (storageMode() === "oss" ? input.key : filename)) return existing;
+    throw new Error("不能覆盖已经入册的文件");
   }
   const kind: MediaRow["kind"] = input.sticker
     ? "sticker"
     : input.asset
       ? "asset"
-      : input.mime.startsWith("video/")
+      : mime.startsWith("video/")
         ? "video"
-        : input.mime.startsWith("audio/")
+        : mime.startsWith("audio/")
           ? "audio"
           : "photo";
   const row: MediaRow = {
     id: input.mediaId,
     entry_id: null,
     kind,
-    mime: input.mime,
-    filename: storageMode() === "oss" ? input.key : input.key.replace(/^media\//, ""),
+    mime,
+    filename: storageMode() === "oss" ? input.key : filename,
     width: input.width && input.width > 0 ? input.width : null,
     height: input.height && input.height > 0 ? input.height : null,
     bytes: input.bytes,
@@ -462,7 +402,9 @@ export function stickerInUse(id: string): boolean {
 }
 
 export function mediaPath(row: MediaRow): string {
-  return path.join(MEDIA_DIR, row.filename);
+  const filename = path.resolve(MEDIA_DIR, row.filename);
+  if (!filename.startsWith(path.resolve(MEDIA_DIR) + path.sep)) throw new Error("文件路径不合法");
+  return filename;
 }
 
 export async function deleteMediaFile(row: MediaRow): Promise<void> {

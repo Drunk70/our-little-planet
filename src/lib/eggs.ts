@@ -1,6 +1,7 @@
 import { db, type MediaRow } from "./db";
 import { newId, nowISO, todayLocal } from "./ids";
 import { publicMedia, getMediaById } from "./media";
+import { hashPassword, migrateEggPasswords } from "./password-hash.mjs";
 
 export type Egg = {
   id: string;
@@ -43,7 +44,7 @@ function rowToEgg(r: EggRow): Egg {
   return {
     id: r.id,
     title: r.title,
-    password: r.password,
+    password: "", // Passwords and their hashes never leave the server.
     revealDate: r.reveal_date,
     letter: r.letter,
     photoIds: ids,
@@ -53,6 +54,7 @@ function rowToEgg(r: EggRow): Egg {
 }
 
 export function listEggs(): Egg[] {
+  migrateEggPasswords(db); // Also handles an old demo snapshot after its periodic reset.
   return (db.prepare("SELECT * FROM eggs ORDER BY reveal_date ASC, created_at ASC").all() as EggRow[]).map(rowToEgg);
 }
 
@@ -66,6 +68,11 @@ export function listArrivedEggs(): { id: string; title: string; revealDate: stri
 export function getEgg(id: string): Egg | undefined {
   const row = db.prepare("SELECT * FROM eggs WHERE id = ?").get(id) as EggRow | undefined;
   return row ? rowToEgg(row) : undefined;
+}
+
+export function getEggPasswordHash(id: string): string | undefined {
+  migrateEggPasswords(db);
+  return (db.prepare("SELECT password FROM eggs WHERE id = ?").get(id) as { password: string } | undefined)?.password;
 }
 
 export type EggInput = {
@@ -84,7 +91,7 @@ export function createEgg(input: EggInput): Egg {
   const egg: Egg = {
     id: newId(),
     title: input.title.trim(),
-    password: input.password.trim(),
+    password: "",
     revealDate: input.revealDate,
     letter: input.letter ?? "",
     photoIds: [...new Set(input.photoIds)],
@@ -94,7 +101,7 @@ export function createEgg(input: EggInput): Egg {
   db.prepare(
     `INSERT INTO eggs (id, title, password, reveal_date, letter, photo_ids, created_at, updated_at)
      VALUES (@id, @title, @password, @revealDate, @letter, @photoIds, @createdAt, @updatedAt)`
-  ).run({ ...egg, photoIds: JSON.stringify(egg.photoIds) });
+  ).run({ ...egg, password: hashPassword(input.password.trim()), photoIds: JSON.stringify(egg.photoIds) });
   return egg;
 }
 
@@ -102,13 +109,12 @@ export function updateEgg(id: string, input: EggInput): Egg {
   const existing = getEgg(id);
   if (!existing) throw new Error("这个彩蛋不存在");
   if (!input.title.trim()) throw new Error("彩蛋还差个标题");
-  if (!input.password.trim()) throw new Error("给这个彩蛋设一串只有她知道的密码");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.revealDate)) throw new Error("揭晓日期格式不对");
   db.prepare(
     `UPDATE eggs SET title = ?, password = ?, reveal_date = ?, letter = ?, photo_ids = ?, updated_at = ? WHERE id = ?`
   ).run(
     input.title.trim(),
-    input.password.trim(),
+    input.password.trim() ? hashPassword(input.password.trim()) : getEggPasswordHash(id),
     input.revealDate,
     input.letter ?? "",
     JSON.stringify([...new Set(input.photoIds)]),

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { isAuthor } from "@/lib/auth";
 import { heicToJpeg } from "@/lib/heic";
-import { MAX_UPLOAD_BYTES, storeJpegMedia } from "@/lib/media";
+import { getMediaById, storeJpegMedia } from "@/lib/media";
+import { MAX_HEIC_UPLOAD_BYTES } from "@/lib/media-types.mjs";
+import { readRequestBuffer, UploadError } from "@/lib/media-io.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,11 +20,9 @@ export async function PUT(req: Request) {
   if (!/^[a-f0-9]{8,16}$/.test(mediaId)) {
     return NextResponse.json({ error: "mediaId 不合法" }, { status: 400 });
   }
-  const buf = Buffer.from(await req.arrayBuffer());
-  if (buf.byteLength <= 0 || buf.byteLength > MAX_UPLOAD_BYTES) {
-    return NextResponse.json({ error: "文件太大" }, { status: 413 });
-  }
+  if (getMediaById(mediaId)) return NextResponse.json({ error: "不能覆盖已经入册的文件" }, { status: 409 });
   try {
+    const buf = await readRequestBuffer(req, MAX_HEIC_UPLOAD_BYTES);
     const jpg = await heicToJpeg(buf);
     const key = await storeJpegMedia(mediaId, jpg.buf);
     return NextResponse.json({
@@ -32,7 +32,8 @@ export async function PUT(req: Request) {
       width: jpg.width,
       height: jpg.height,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof UploadError) return NextResponse.json({ error: "HEIC 原图需在 64MB 以内" }, { status: error.status });
     return NextResponse.json({ error: "这张 HEIC 解不开，试试重新导出一次再传" }, { status: 422 });
   }
 }

@@ -10,6 +10,8 @@ import { sanitizeTags } from "@/lib/tags";
 import { upsertTags } from "@/lib/tagStore";
 import { ossGetUrl, ossObjectExists, storageMode } from "@/lib/storage";
 import { todayLocal } from "@/lib/ids";
+import { serveLocalMedia } from "@/lib/media-io.mjs";
+import { responseMediaType } from "@/lib/media-types.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -238,47 +240,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 
   if (storageMode() === "oss") {
     // 签名地址有效 1 小时，应用层跳转缓存 5 分钟，避免重复进页面时再次绕一圈。
+    if (responseMediaType(row.mime) === "application/octet-stream") return new NextResponse("Not Found", { status: 404 });
     return NextResponse.redirect(ossGetUrl(row.filename), {
       status: 302,
       headers: { "Cache-Control": "private, max-age=300, stale-while-revalidate=60", "Referrer-Policy": "no-referrer" },
     });
   }
 
-  const buf = await readFile(mediaPath(row)).catch(() => null);
-  if (!buf) return new NextResponse("Not Found", { status: 404 });
-
-  const total = buf.byteLength;
-  const range = req.headers.get("range");
-  const baseHeaders: Record<string, string> = {
-    "Content-Type": row.mime,
-    "Cache-Control": "private, max-age=31536000, immutable",
-    "Accept-Ranges": "bytes",
-  };
-
-  // 视频拖进度条需要 Range 支持
-  const m = range?.match(/bytes=(\d*)-(\d*)/);
-  if (m) {
-    const start = m[1] ? Number(m[1]) : 0;
-    const end = m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
-    if (start >= total || start > end) {
-      return new NextResponse(null, {
-        status: 416,
-        headers: { "Content-Range": `bytes */${total}` },
-      });
-    }
-    const chunk = buf.subarray(start, end + 1);
-    return new NextResponse(new Uint8Array(chunk), {
-      status: 206,
-      headers: {
-        ...baseHeaders,
-        "Content-Range": `bytes ${start}-${end}/${total}`,
-        "Content-Length": String(chunk.byteLength),
-      },
-    });
-  }
-
-  return new NextResponse(new Uint8Array(buf), {
-    status: 200,
-    headers: { ...baseHeaders, "Content-Length": String(total) },
-  });
+  return serveLocalMedia(req, mediaPath(row), row.mime);
 }
+
+export const HEAD = GET;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { COOKIE_OPTS, eggCookieName, tokenFor } from "@/lib/auth";
-import { getEgg } from "@/lib/eggs";
+import { COOKIE_OPTS, eggCookieName, startEggSession } from "@/lib/auth";
+import { getEgg, getEggPasswordHash } from "@/lib/eggs";
 import { todayLocal } from "@/lib/ids";
 import { guardedUnlock } from "@/lib/loginGuard";
 
@@ -16,9 +16,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return NextResponse.json({ error: "还没到打开的时候" }, { status: 403 });
   }
   const body = (await req.json().catch(() => null)) as { password?: unknown } | null;
-  const rejected = guardedUnlock(req, body?.password, egg.password);
+  const passwordHash = getEggPasswordHash(id);
+  if (!passwordHash) return NextResponse.json({ error: "这个彩蛋不存在" }, { status: 404 });
+  const rejected = guardedUnlock(req, body?.password, passwordHash);
   if (rejected) return rejected;
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(eggCookieName(id), tokenFor(`egg:${id}`), COOKIE_OPTS);
+  const res = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  res.cookies.set(eggCookieName(id), await startEggSession(id, passwordHash), COOKIE_OPTS);
   return res;
 }

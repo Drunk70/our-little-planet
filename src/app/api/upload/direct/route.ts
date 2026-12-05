@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { isAuthor } from "@/lib/auth";
-import { MAX_UPLOAD_BYTES, extFor, saveLocalDirect } from "@/lib/media";
+import { isAcceptedFile, saveLocalDirect } from "@/lib/media";
 import { storageMode } from "@/lib/storage";
+import { UploadError } from "@/lib/media-io.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,11 +23,13 @@ export async function PUT(req: Request) {
   if (!/^[a-f0-9]{8,16}$/.test(mediaId)) {
     return NextResponse.json({ error: "mediaId 不合法" }, { status: 400 });
   }
-  const buf = Buffer.from(await req.arrayBuffer());
-  if (buf.byteLength <= 0 || buf.byteLength > MAX_UPLOAD_BYTES) {
-    return NextResponse.json({ error: "文件太大" }, { status: 413 });
+  if (!isAcceptedFile(mime, name)) {
+    return NextResponse.json({ error: "只支持照片、视频和音频文件，不支持 HTML 或 SVG" }, { status: 415 });
   }
-  extFor(mime, name); // 校验扩展名可解析
-  const filename = await saveLocalDirect(mediaId, mime, name, buf);
-  return NextResponse.json({ ok: true, key: `media/${filename}` });
+  try {
+    const { filename, bytes } = await saveLocalDirect(mediaId, mime, name, req);
+    return NextResponse.json({ ok: true, key: `media/${filename}`, bytes });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof UploadError ? error.message : "上传没有完成，请重试" }, { status: error instanceof UploadError ? error.status : 400 });
+  }
 }
