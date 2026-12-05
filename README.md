@@ -214,7 +214,7 @@ curl -X POST https://你的域名/api/quick \
 
 ## 快速开始
 
-需要 Node.js 22+（当前 better-sqlite3 13 的要求）；推荐装上 ffmpeg（读视频 / 录音时长、抽视频封面，`brew install ffmpeg` / `apt install ffmpeg`）。Windows 本地安装与启动见 [本地开发说明](docs/local-development-windows.md)。
+需要 Node.js 22+（当前 better-sqlite3 13 和 tar 8 的要求），生产环境应使用仍受维护分支的安全补丁版本；推荐装上 ffmpeg（读视频 / 录音时长、抽视频封面，`brew install ffmpeg` / `apt install ffmpeg`）。Windows 本地安装与启动见 [本地开发说明](docs/local-development-windows.md)。
 
 ```bash
 npm install

@@ -1,0 +1,6 @@
+# 安装到 /etc/systemd/system/our-little-planet.service.d/40-node-runtime.conf。
+# /opt/nodejs/current 指向已校验 SHA-256 的官方 Linux Node.js 22+ 发行目录。
+[Service]
+Environment=PATH=/opt/nodejs/current/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=
+ExecStart=/opt/nodejs/current/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000

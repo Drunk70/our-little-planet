@@ -2,6 +2,18 @@
 
 部署目标是 Linux / Node.js 22+，项目目录 `/opt/our-little-planet`，以独立的 `planet` 用户运行。生产配置位于该目录的 `.env.local`，应仅允许服务器管理员与应用用户读取。
 
+## 运行环境安全更新
+
+Node.js 22+ 是兼容性下限，生产环境还应跟进该分支的安全发布。不能只看 `apt` 是否提示可升级：发行版的软件源可能仍提供较旧的 Node.js。2026-12-05 的维护目标是官方 Node.js 22.23.5；后续维护需重新核实安全版本。
+
+若使用官方二进制，将对应 CPU 架构的发行包下载到私有维护目录，核对官方 `SHASUMS256.txt`，解压到 `/opt/nodejs/node-v版本-linux-架构`，文件由 root 管理。在独立副本验证 SQLite、图片处理、备份恢复、登录和构建后，再让 `/opt/nodejs/current` 指向该目录。
+
+将 `deploy/our-little-planet-node-runtime.conf.example` 安装为网站服务的 `40-node-runtime.conf` drop-in，将 `deploy/our-little-planet-backup-node-runtime.conf.example` 安装为备份服务的同名 drop-in；执行 `systemctl daemon-reload` 后重启网站，并运行一次备份服务。这样网站和定时备份都使用 `/opt/nodejs/current/bin/node`。检查实际服务进程的 `/proc/PID/exe`，不要仅依据交互式终端的 `node -v`。保留旧运行时、旧构建及完整数据备份以便回滚。
+
+内核也需要持续更新的元包。Ubuntu 虚拟机若只安装某个版本的 `linux-image-*` 而缺少 `linux-image-virtual` 等跟踪包，普通自动更新可能不会安装新内核。维护前检查软件源、磁盘、引导配置和旧内核，先模拟安装，保留旧内核；完成安装后重启，并检查 SSH、HTTPS、自动备份和流量守护。不要为更新内核重置流量账本或覆盖数据目录。
+
+带 `apt hold` 的云初始化或微码软件包需要先确认保持锁定的原因，不应批量取消锁定。`npm audit` 只检查 JavaScript 依赖，不能替代操作系统和 Node.js 运行时的更新检查。
+
 ## 备案审核期间
 
 使用 `deploy/our-little-planet.service` 启动，网站只监听 `127.0.0.1:3000`。不需要放行公网 3000 端口。通过自己的电脑建立 SSH 隧道预览：

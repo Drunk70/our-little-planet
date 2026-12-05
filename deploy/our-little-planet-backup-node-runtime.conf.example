@@ -1,0 +1,4 @@
+# 安装到 /etc/systemd/system/our-little-planet-backup.service.d/40-node-runtime.conf。
+# 使备份脚本与网站使用相同的受维护 Node.js 运行时。
+[Service]
+Environment=PATH=/opt/nodejs/current/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
