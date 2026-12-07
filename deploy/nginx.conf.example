@@ -59,6 +59,8 @@ server {
     ssl_session_tickets off;
 
     add_header Strict-Transport-Security "max-age=31536000" always;
+    # 由代理统一发送，避免与应用响应头重复；代理错误页面也保留此保护。
+    proxy_hide_header X-Content-Type-Options;
     add_header X-Content-Type-Options nosniff always;
 
     # 单个文件上限 2 GiB；额外 1 MiB 供 multipart 表单包装使用。
