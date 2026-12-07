@@ -23,4 +23,12 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
 };
 
-export default nextConfig;
+export default async function createNextConfig(): Promise<NextConfig> {
+  // Instrumentation can be deferred until the first request. Validate while
+  // loading the server configuration so an unsafe production process exits.
+  if (process.env.NODE_ENV === "production") {
+    const { authConfiguration } = await import("./src/lib/auth-config.mjs");
+    authConfiguration();
+  }
+  return nextConfig;
+}
