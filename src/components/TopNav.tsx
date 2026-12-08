@@ -118,8 +118,8 @@ export function TopNav({
         <nav
           className={
             isStorybook
-              ? "mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border-2 border-ink/15 bg-card/90 px-4 shadow-lifted backdrop-blur-md sm:h-15 sm:px-5"
-              : "mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-3.5 sm:h-16 sm:px-6"
+              ? "mx-auto flex h-14 max-w-6xl items-center justify-between gap-2.5 rounded-full border-2 border-ink/15 bg-card/90 px-3.5 shadow-lifted backdrop-blur-md sm:h-15 sm:px-5"
+              : "mx-auto flex h-14 max-w-6xl items-center justify-between gap-2.5 px-3.5 sm:h-16 sm:px-6"
           }
         >
           {/* 左侧：Logo 与手账名（移动端也优雅展示，绝不隐藏） */}
@@ -143,50 +143,41 @@ export function TopNav({
             <span className="truncate font-hand text-lg font-bold text-ink sm:text-xl">{title}</span>
           </Link>
 
-          {/* 桌面端：手账索引贴栏（md+ 显示） */}
-          <div className="relative hidden min-w-0 flex-1 items-center justify-end md:flex">
-            <div className="flex items-center gap-1.5 overflow-x-auto sm:gap-2">
+          {/* 桌面端：手账索引贴栏（md+ 显示；隐藏原生滚动条并留出纵向上浮空间，避免截断或出现滚动条） */}
+          <div className="relative hidden min-w-0 flex-1 items-center justify-center md:flex lg:justify-end">
+            <div className="no-scrollbar flex items-center gap-1 overflow-x-auto py-1 lg:gap-1.5">
               {visibleTabs.map(({ href, label, icon: Icon, active }) => (
                 <Link
                   key={href}
                   href={href}
                   className={cn(
-                    "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-bold transition-all duration-300 ease-spring",
+                    "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-bold transition-all duration-300 ease-spring lg:px-3 lg:text-sm",
                     isActive(href)
                       ? cn(active, isStorybook ? "-translate-y-px border border-ink/15 shadow-xs" : "-translate-y-px shadow-sm")
                       : "text-ink-soft hover:bg-ink/5 hover:text-ink"
                   )}
                 >
-                  <Icon weight="fill" className="size-4 shrink-0" />
+                  <Icon weight="fill" className="size-3.5 shrink-0 lg:size-4" />
                   {label}
                 </Link>
               ))}
-              {author && (
-                <Link
-                  href="/write"
-                  className={cn(
-                    "ml-1 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-bold transition-all duration-300 ease-spring",
-                    isActive("/write")
-                      ? "-translate-y-px bg-rose-deep text-paper shadow-md"
-                      : "bg-rose-soft text-rose-deep hover:-translate-y-px"
-                  )}
-                >
-                  <PencilSimple weight="bold" className="size-4 shrink-0" />
-                  记一笔
-                </Link>
-              )}
             </div>
           </div>
 
-          {/* 右端操作区：作者记一笔（移动端快捷入口）+ 明暗切换 + 访客锁 */}
+          {/* 右端操作区：作者记一笔（固定不裁切）+ 风格/明暗切换 + 访客锁 */}
           <div className="flex shrink-0 items-center gap-1.5">
             {author && (
               <Link
                 href="/write"
                 aria-label="去写一笔"
-                className="flex items-center gap-1 rounded-full bg-rose-deep px-2.5 py-1 text-xs font-bold text-paper shadow-sm transition-transform active:scale-95 md:hidden"
+                className={cn(
+                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold transition-all duration-300 ease-spring active:scale-95 md:px-3 md:py-1.5 md:text-[13px] lg:text-sm",
+                  isActive("/write")
+                    ? "bg-rose-deep text-paper shadow-md"
+                    : "bg-rose-deep text-paper shadow-sm md:bg-rose-soft md:text-rose-deep md:shadow-none md:hover:-translate-y-px"
+                )}
               >
-                <PencilSimple weight="bold" className="size-3.5" />
+                <PencilSimple weight="bold" className="size-3.5 shrink-0 lg:size-4" />
                 <span>记一笔</span>
               </Link>
             )}

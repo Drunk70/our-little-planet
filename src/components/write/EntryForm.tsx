@@ -1608,43 +1608,81 @@ export function EntryForm({
             })();
           }}
         >
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/*,video/*,.livp"
-            multiple
-            hidden
-            onChange={(e) => void addFiles(e.target.files)}
-          />
-          {/* 文件夹多选：AirDrop / 导出的 Live Photo 对整个文件夹选进来，同名自动配对 */}
-          <input
-            ref={folderInput}
-            type="file"
-            multiple
-            hidden
-            onChange={(e) => void addFiles(e.target.files)}
-            {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
-          />
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={busy || analysis !== null}
-              onClick={() => fileInput.current?.click()}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/20 px-4 py-5 text-ink-soft transition hover:border-rose hover:bg-rose-soft/30 hover:text-ink"
+          <div className="flex flex-wrap gap-2">
+            {/* iOS Safari 用原生 <label> 包裹 sr-only <input> + 纯净 image/*,video/*（不混 .livp 扩展名），
+                避免 hidden input + JS .click() 与扩展名混用导致的原生相册弹框样式闪烁 */}
+            <label
+              className={cn(
+                "relative flex min-w-[200px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/20 px-4 py-4 text-sm font-bold text-ink-soft transition hover:border-rose hover:bg-rose-soft/30 hover:text-ink sm:py-5",
+                (busy || analysis !== null) && "pointer-events-none opacity-50"
+              )}
             >
-              <Camera weight="bold" className="size-5" />
-              选照片 / 视频，或直接把文件 / 文件夹拖进这块区域（Live Photo 见下方提示）
-            </button>
-            <button
-              type="button"
-              disabled={busy || analysis !== null}
-              onClick={() => folderInput.current?.click()}
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                disabled={busy || analysis !== null}
+                className="sr-only left-0 top-0"
+                onChange={(e) => {
+                  const picked = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  void addFiles(picked);
+                }}
+              />
+              <Camera weight="bold" className="size-5 shrink-0" />
+              <span className="sm:hidden">选照片 / 视频</span>
+              <span className="hidden sm:inline">选照片 / 视频，或直接把文件 / 文件夹拖进这块区域</span>
+            </label>
+
+            <label
+              title="从「文件」App 选导出的 .livp 实况图包"
+              className={cn(
+                "relative flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-ink/20 px-3.5 py-4 text-sm font-bold text-ink-soft transition hover:border-rose hover:bg-rose-soft/30 hover:text-ink sm:py-5",
+                (busy || analysis !== null) && "pointer-events-none opacity-50"
+              )}
+            >
+              <input
+                type="file"
+                accept=".livp,application/zip"
+                multiple
+                disabled={busy || analysis !== null}
+                className="sr-only left-0 top-0"
+                onChange={(e) => {
+                  const picked = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  void addFiles(picked);
+                }}
+              />
+              <Images weight="bold" className="size-4.5 shrink-0" />
+              <span>传 .livp</span>
+            </label>
+
+            {/* 文件夹多选：iOS 不支持 webkitdirectory，仅桌面端展示 */}
+            <label
               title="选整个文件夹：livp / 同名照片+视频对（IMG_xxx.HEIC + IMG_xxx.MOV）都会自动配对成 Live Photo"
-              className="flex items-center gap-2 rounded-2xl border-2 border-dashed border-ink/20 px-4 py-5 text-ink-soft transition hover:border-rose hover:bg-rose-soft/30 hover:text-ink"
+              className={cn(
+                "relative hidden cursor-pointer items-center gap-2 rounded-2xl border-2 border-dashed border-ink/20 px-4 py-5 text-sm font-bold text-ink-soft transition hover:border-rose hover:bg-rose-soft/30 hover:text-ink sm:flex",
+                (busy || analysis !== null) && "pointer-events-none opacity-50"
+              )}
             >
-              <FolderOpen weight="bold" className="size-5" />
-              选文件夹
-            </button>
+              <input
+                ref={folderInput}
+                type="file"
+                multiple
+                disabled={busy || analysis !== null}
+                className="sr-only left-0 top-0"
+                onChange={(e) => {
+                  const picked = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  void addFiles(picked);
+                }}
+                {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
+              />
+              <FolderOpen weight="bold" className="size-5 shrink-0" />
+              <span>选文件夹</span>
+            </label>
+
             {type === "journal" && album.length > 0 && (
               <button
                 type="button"
@@ -1652,14 +1690,14 @@ export function EntryForm({
                 onClick={() => setShowPicker((v) => !v)}
                 title="把已经传进本子的照片/视频引用到这一页"
                 className={cn(
-                  "flex items-center gap-2 rounded-2xl border-2 px-4 py-5 transition",
+                  "flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-4 text-sm font-bold transition sm:py-5",
                   showPicker
                     ? "border-rose bg-rose-soft/40 text-ink"
                     : "border-dashed border-ink/20 text-ink-soft hover:border-rose hover:bg-rose-soft/30 hover:text-ink"
                 )}
               >
-                <Images weight="bold" className="size-5" />
-                从本子里选
+                <Images weight="bold" className="size-5 shrink-0" />
+                <span>从本子里选</span>
               </button>
             )}
           </div>

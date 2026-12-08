@@ -932,7 +932,6 @@ html:not([data-style="scrapbook"]) .card-paper::before {
   border: 1px dashed color-mix(in srgb, var(--ink) 12%, transparent);
   border-radius: 14px;
   pointer-events: none;
-  filter: url(#storybook-sketch);
 }
 @media (min-width: 640px) {
   html:not([data-style="scrapbook"]) .card-paper::before {

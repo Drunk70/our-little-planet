@@ -90,8 +90,8 @@ export function MilestoneForm({
     setMediaIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
-  async function uploadNew(list: FileList | null) {
-    if (!list) return;
+  async function uploadNew(list: FileList | File[] | null) {
+    if (!list || list.length === 0) return;
     // livp（iPhone 导出的 Live 图 zip 包）先拆成 照片+视频 再走上传
     let files = Array.from(list).filter((f) => !f.name.startsWith("."));
     const livps = files.filter((f) => /\.livp$/i.test(f.name));
@@ -225,36 +225,55 @@ export function MilestoneForm({
       <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-bold text-ink-soft">配的照片 / 视频（已选 {mediaIds.length} 个，按点击顺序展示）</p>
-          <button
-            type="button"
-            onClick={() => uploadInput.current?.click()}
-            disabled={uploading > 0}
-            className="btn-ghost gap-1.5 rounded-full px-3 py-1.5 text-xs"
-          >
-            {uploading > 0 ? <SpinnerGap className="size-3.5 animate-spin" /> : <UploadSimple weight="bold" className="size-3.5" />}
-            {uploading > 0 ? `上传中 ×${uploading}` : "直接上传新的"}
-          </button>
-          <button
-            type="button"
-            onClick={() => folderInput.current?.click()}
-            disabled={uploading > 0}
-            title="选整个文件夹批量上传"
-            className="btn-ghost gap-1.5 rounded-full px-3 py-1.5 text-xs"
-          >
-            <FolderOpen weight="bold" className="size-3.5" />
-            文件夹
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              className={cn(
+                "btn-ghost relative cursor-pointer gap-1.5 rounded-full px-3 py-1.5 text-xs",
+                uploading > 0 && "pointer-events-none opacity-50"
+              )}
+            >
+              <input
+                ref={uploadInput}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                disabled={uploading > 0}
+                className="sr-only left-0 top-0"
+                onChange={(e) => {
+                  const picked = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  void uploadNew(picked);
+                }}
+              />
+              {uploading > 0 ? <SpinnerGap className="size-3.5 animate-spin" /> : <UploadSimple weight="bold" className="size-3.5" />}
+              <span>{uploading > 0 ? `上传中 ×${uploading}` : "直接上传新的"}</span>
+            </label>
+            <label
+              title="选整个文件夹批量上传"
+              className={cn(
+                "btn-ghost relative hidden cursor-pointer gap-1.5 rounded-full px-3 py-1.5 text-xs sm:inline-flex",
+                uploading > 0 && "pointer-events-none opacity-50"
+              )}
+            >
+              <input
+                ref={folderInput}
+                type="file"
+                multiple
+                disabled={uploading > 0}
+                className="sr-only left-0 top-0"
+                onChange={(e) => {
+                  const picked = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  void uploadNew(picked);
+                }}
+                {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
+              />
+              <FolderOpen weight="bold" className="size-3.5" />
+              <span>文件夹</span>
+            </label>
+          </div>
         </div>
         <MediaPicker items={album} selected={mediaIds} onToggle={toggle} emptyHint="相册还空着，可以用下面按钮直接上传" />
-        <input ref={uploadInput} type="file" accept="image/*,video/*,.livp" multiple hidden onChange={(e) => void uploadNew(e.target.files)} />
-        <input
-          ref={folderInput}
-          type="file"
-          multiple
-          hidden
-          onChange={(e) => void uploadNew(e.target.files)}
-          {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
-        />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

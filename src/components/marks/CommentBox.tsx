@@ -209,27 +209,28 @@ export function CommentBox({
           >
             <Smiley weight="fill" className="size-4.5" />
           </button>
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={images.length >= MAX_IMAGES || uploading > 0}
+          <label
             aria-label="发张图"
             title={`发张图（最多 ${MAX_IMAGES} 张）`}
-            className="grid size-9 place-items-center rounded-full border border-ink/15 text-ink-soft transition hover:bg-ink/5 hover:text-ink disabled:opacity-40"
+            className={cn(
+              "relative grid size-9 cursor-pointer place-items-center rounded-full border border-ink/15 text-ink-soft transition hover:bg-ink/5 hover:text-ink",
+              (images.length >= MAX_IMAGES || uploading > 0) && "pointer-events-none opacity-40"
+            )}
           >
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={images.length >= MAX_IMAGES || uploading > 0}
+              className="sr-only left-0 top-0"
+              onChange={(e) => {
+                void pickImages(e.target.files);
+                e.target.value = "";
+              }}
+            />
             <ImageIcon weight="fill" className="size-4.5" />
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={(e) => {
-              void pickImages(e.target.files);
-              e.target.value = "";
-            }}
-          />
+          </label>
         </div>
         <button type="button" onClick={send} disabled={!canSend} className="btn-primary shrink-0 px-4 py-2.5 text-sm">
           <PaperPlaneTilt weight="fill" className="size-4" />
